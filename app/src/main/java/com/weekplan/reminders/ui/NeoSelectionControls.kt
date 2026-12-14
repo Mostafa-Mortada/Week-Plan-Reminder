@@ -75,19 +75,20 @@ private fun TextView.styleSelectionControl() {
 private enum class SelectionKind { CHECK, RADIO, THUMB, TRACK }
 
 private class SelectionDrawable(context: Context, private val kind: SelectionKind) : Drawable() {
-    private val density = context.resources.displayMetrics.density
+    private val displayDensity = context.resources.displayMetrics.density
     private val ink = context.getColor(R.color.wp_ink)
     private val paper = context.getColor(R.color.wp_paper)
     private val yellow = context.getColor(R.color.wp_yellow)
     private val green = context.getColor(R.color.wp_green)
     private val muted = context.getColor(R.color.wp_skeleton)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val checkTick = Path().apply { moveTo(5f, 12f); lineTo(10f, 17f); lineTo(19f, 7f) }
     private var checked = false
     private var enabled = true
     private var opacity = 255
 
-    override fun getIntrinsicWidth() = ((if (kind == SelectionKind.TRACK) 56 else 24) * density).toInt()
-    override fun getIntrinsicHeight() = ((when (kind) { SelectionKind.TRACK -> 28; SelectionKind.THUMB -> 24; else -> 20 }) * density).toInt()
+    override fun getIntrinsicWidth() = ((if (kind == SelectionKind.TRACK) 56 else 24) * displayDensity).toInt()
+    override fun getIntrinsicHeight() = ((when (kind) { SelectionKind.TRACK -> 28; SelectionKind.THUMB -> 24; else -> 20 }) * displayDensity).toInt()
     override fun isStateful() = true
     override fun onStateChange(state: IntArray): Boolean {
         val nextChecked = android.R.attr.state_checked in state
@@ -100,10 +101,11 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
     }
 
     override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty || intrinsicWidth <= 0 || intrinsicHeight <= 0) return
         canvas.withTranslation(bounds.left.toFloat(), bounds.top.toFloat()) {
             canvas.scale(bounds.width().toFloat() / intrinsicWidth, bounds.height().toFloat() / intrinsicHeight)
             val indicatorScale = if (kind == SelectionKind.CHECK || kind == SelectionKind.RADIO) 20f / 24f else 1f
-            canvas.scale(density * indicatorScale, density * indicatorScale)
+            canvas.scale(displayDensity * indicatorScale, displayDensity * indicatorScale)
             paint.alpha = if (enabled) opacity else opacity * 45 / 100
             val track = kind == SelectionKind.TRACK
             val width = if (track) 56f else 24f
@@ -131,8 +133,7 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
             if (checked && kind == SelectionKind.CHECK) {
                 paint.strokeWidth = 3f
                 paint.strokeJoin = Paint.Join.MITER
-                val tick = Path().apply { moveTo(5f, 12f); lineTo(10f, 17f); lineTo(19f, 7f) }
-                canvas.drawPath(tick, paint)
+                canvas.drawPath(checkTick, paint)
             } else if (checked && kind == SelectionKind.RADIO) {
                 paint.style = Paint.Style.FILL
                 canvas.drawCircle(12f, 12f, 4.5f, paint)
