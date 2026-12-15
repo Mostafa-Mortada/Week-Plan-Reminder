@@ -75,14 +75,13 @@ private fun TextView.styleSelectionControl() {
 private enum class SelectionKind { CHECK, RADIO, THUMB, TRACK }
 
 private class SelectionDrawable(context: Context, private val kind: SelectionKind) : Drawable() {
-    private val displayDensity = context.resources.displayMetrics.density
+    private val density = context.resources.displayMetrics.density
     private val ink = context.getColor(R.color.wp_ink)
     private val paper = context.getColor(R.color.wp_paper)
     private val yellow = context.getColor(R.color.wp_yellow)
     private val green = context.getColor(R.color.wp_green)
     private val muted = context.getColor(R.color.wp_skeleton)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val checkTick = Path().apply { moveTo(5f, 12f); lineTo(10f, 17f); lineTo(19f, 7f) }
     private var checked = false
     private var enabled = true
     private var opacity = 255
