@@ -87,7 +87,7 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
     private var opacity = 255
 
     override fun getIntrinsicWidth() = ((if (kind == SelectionKind.TRACK) 56 else 24) * density).toInt()
-    override fun getIntrinsicHeight() = ((when (kind) { SelectionKind.TRACK -> 28; SelectionKind.THUMB -> 24; else -> 20 }) * density).toInt()
+    override fun getIntrinsicHeight() = ((if (kind == SelectionKind.TRACK) 28 else 24) * density).toInt()
     override fun isStateful() = true
     override fun onStateChange(state: IntArray): Boolean {
         val nextChecked = android.R.attr.state_checked in state
@@ -100,41 +100,55 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
     }
 
     override fun draw(canvas: Canvas) {
+        val targetWidth = if (kind == SelectionKind.TRACK) 56f else 24f
+        val targetHeight = if (kind == SelectionKind.TRACK) 28f else 24f
+
         canvas.withTranslation(bounds.left.toFloat(), bounds.top.toFloat()) {
-            canvas.scale(bounds.width().toFloat() / intrinsicWidth, bounds.height().toFloat() / intrinsicHeight)
-            val indicatorScale = if (kind == SelectionKind.CHECK || kind == SelectionKind.RADIO) 20f / 24f else 1f
-            canvas.scale(density * indicatorScale, density * indicatorScale)
-            paint.alpha = if (enabled) opacity else opacity * 45 / 100
-            val track = kind == SelectionKind.TRACK
-            val width = if (track) 56f else 24f
-            val height = if (track) 28f else 24f
+            val drawWidth = if (bounds.width() > 0) bounds.width().toFloat() else targetWidth * density
+            val drawHeight = if (bounds.height() > 0) bounds.height().toFloat() else targetHeight * density
+            canvas.scale(drawWidth / targetWidth, drawHeight / targetHeight)
+
             val fill = when (kind) {
                 SelectionKind.CHECK -> if (checked) green else paper
                 SelectionKind.RADIO -> if (checked) yellow else paper
                 SelectionKind.TRACK -> if (checked) green else muted
                 SelectionKind.THUMB -> paper
             }
+
+            // Fill
             paint.style = Paint.Style.FILL
             paint.color = fill
-            paint.alpha = if (enabled) opacity else opacity * 45 / 100
+            paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
             if (kind == SelectionKind.RADIO) {
                 canvas.drawCircle(12f, 12f, 10f, paint)
             } else {
-                canvas.drawRect(1f, 1f, width - 1f, height - 1f, paint)
+                canvas.drawRect(1f, 1f, targetWidth - 1f, targetHeight - 1f, paint)
             }
+
+            // Stroke
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = 2f
             paint.color = ink
-            paint.alpha = if (enabled) opacity else opacity * 45 / 100
-            if (kind == SelectionKind.RADIO) canvas.drawCircle(12f, 12f, 10f, paint)
-            else canvas.drawRect(1f, 1f, width - 1f, height - 1f, paint)
+            paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
+            if (kind == SelectionKind.RADIO) {
+                canvas.drawCircle(12f, 12f, 10f, paint)
+            } else {
+                canvas.drawRect(1f, 1f, targetWidth - 1f, targetHeight - 1f, paint)
+            }
+
+            // Checked indicator
             if (checked && kind == SelectionKind.CHECK) {
+                paint.style = Paint.Style.STROKE
                 paint.strokeWidth = 3f
                 paint.strokeJoin = Paint.Join.MITER
+                paint.color = ink
+                paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
                 val tick = Path().apply { moveTo(5f, 12f); lineTo(10f, 17f); lineTo(19f, 7f) }
                 canvas.drawPath(tick, paint)
             } else if (checked && kind == SelectionKind.RADIO) {
                 paint.style = Paint.Style.FILL
+                paint.color = ink
+                paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
                 canvas.drawCircle(12f, 12f, 4.5f, paint)
             }
         }
