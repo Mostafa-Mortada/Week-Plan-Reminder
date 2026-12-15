@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.weekplan.reminders.ui.NeoRadioButton xmlns:android="http://schemas.android.com/apk/res/android"
-    style="@style/WP.Text"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="48dp"
