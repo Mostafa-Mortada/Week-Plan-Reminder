@@ -27,7 +27,7 @@
             android:layout_height="3dp"
             android:background="@color/wp_ink" />
 
-        <LinearLayout
+               <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -41,9 +41,14 @@
                 style="@style/WP.Text.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
+                android:letterSpacing="0"
+                android:maxLines="1"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
                 android:text="@string/nav_today"
+                android:textSize="11sp"
                 app:neoFill="@color/wp_yellow"
                 app:neoShadow="3dp"
                 app:neoStroke="2dp" />
@@ -53,9 +58,31 @@
                 style="@style/WP.Text.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
+                android:letterSpacing="0"
+                android:maxLines="1"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
                 android:text="@string/nav_planner"
+                android:textSize="11sp"
+                app:neoFill="@color/wp_paper"
+                app:neoShadow="3dp"
+                app:neoStroke="2dp" />
+
+            <com.weekplan.reminders.ui.NeoTextView
+                android:id="@+id/nav_tab_assistant"
+                style="@style/WP.Text.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:letterSpacing="0"
+                android:maxLines="1"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
+                android:text="@string/nav_assistant"
+                android:textSize="11sp"
                 app:neoFill="@color/wp_paper"
                 app:neoShadow="3dp"
                 app:neoStroke="2dp" />
@@ -66,7 +93,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:letterSpacing="0"
+                android:maxLines="1"
+                android:paddingLeft="4dp"
+                android:paddingRight="4dp"
                 android:text="@string/nav_settings"
+                android:textSize="11sp"
                 app:neoFill="@color/wp_paper"
                 app:neoShadow="3dp"
                 app:neoStroke="2dp" />

@@ -1,6 +1,7 @@
 package com.weekplan.reminders
 
 import android.Manifest
+import com.weekplan.reminders.assistant.AssistantFragment
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -28,7 +29,7 @@ import java.time.LocalDate
 
 class MainActivity : AppCompatActivity(), AppNavigator {
 
-    enum class NavTab { TODAY, PLANNER, SETTINGS }
+    enum class NavTab { TODAY, PLANNER, ASSISTANT, SETTINGS }
 
     private var currentTab: NavTab = NavTab.TODAY
     private val backFromEvent = object : OnBackPressedCallback(false) {
@@ -40,6 +41,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
     private lateinit var bottomNavBar: View
     private lateinit var tabToday: NeoTextView
     private lateinit var tabPlanner: NeoTextView
+    private lateinit var tabAssistant: NeoTextView
     private lateinit var tabSettings: NeoTextView
 
     private val notificationPermission = registerForActivityResult(
@@ -72,6 +74,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         bottomNavBar = findViewById(R.id.bottom_nav_bar)
         tabToday = findViewById(R.id.nav_tab_today)
         tabPlanner = findViewById(R.id.nav_tab_planner)
+        tabAssistant = findViewById(R.id.nav_tab_assistant)
         tabSettings = findViewById(R.id.nav_tab_settings)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -83,6 +86,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
 
         tabToday.setOnClickListener { selectTab(NavTab.TODAY) }
         tabPlanner.setOnClickListener { selectTab(NavTab.PLANNER) }
+        tabAssistant.setOnClickListener { selectTab(NavTab.ASSISTANT) }
         tabSettings.setOnClickListener { selectTab(NavTab.SETTINGS) }
 
         onBackPressedDispatcher.addCallback(this, backFromEvent)
@@ -146,6 +150,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
         val fragment: Fragment = when (tab) {
             NavTab.TODAY -> DashboardFragment()
             NavTab.PLANNER -> WeeklyPlannerFragment()
+            NavTab.ASSISTANT -> AssistantFragment()
             NavTab.SETTINGS -> SettingsFragment()
         }
 
@@ -163,6 +168,7 @@ class MainActivity : AppCompatActivity(), AppNavigator {
 
         tabToday.neoFill = if (currentTab == NavTab.TODAY) yellow else paper
         tabPlanner.neoFill = if (currentTab == NavTab.PLANNER) yellow else paper
+        tabAssistant.neoFill = if (currentTab == NavTab.ASSISTANT) yellow else paper
         tabSettings.neoFill = if (currentTab == NavTab.SETTINGS) yellow else paper
     }
 

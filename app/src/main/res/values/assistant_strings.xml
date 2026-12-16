@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_assistant">Assistant</string>
+
+    <string name="assistant_brand">assistant</string>
+    <string name="assistant_tag">AI</string>
+    <string name="assistant_tagline">Ask in English or Franco.</string>
+    <string name="assistant_hint">Message…</string>
+    <string name="assistant_cd_input">Message to the assistant</string>
+    <string name="assistant_send">Send</string>
+    <string name="assistant_clear">Clear</string>
+    <string name="assistant_retry">Retry</string>
+    <string name="assistant_thinking">Thinking…</string>
+    <string name="assistant_author_you">You</string>
+    <string name="assistant_author_ai">Assistant</string>
+
+    <string name="assistant_empty_title">Say hi</string>
+    <string name="assistant_empty_body">Soon I will read and edit your schedule. For now we can just chat.</string>
+
+    <string name="assistant_error_no_key">No API key found. Add GEMINI_API_KEY to local.properties and rebuild.</string>
+    <string name="assistant_error_network">No connection. Check your internet and try again.</string>
+    <string name="assistant_error_rate_limited">Too many requests. Wait a minute and try again.</string>
+    <string name="assistant_error_api">The AI service rejected the request. Check your API key and try again.</string>
+    <string name="assistant_error_bad_response">I could not read the answer. Try again.</string>
+    <string name="assistant_error_unknown">Something went wrong. Try again.</string>
+    <string name="assistant_confirm_update">Change this event?</string>
+    <string name="assistant_confirm_delete">Delete this event?</string>
+    <string name="assistant_confirm_yes">Confirm</string>
+    <string name="assistant_confirm_no">Cancel</string>
+
+</resources>

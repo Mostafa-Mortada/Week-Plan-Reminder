@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
+
+    <!-- Side, margin and fill color are set in ChatAdapter. -->
+    <com.weekplan.reminders.ui.NeoLinearLayout
+        android:id="@+id/chat_bubble"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp"
+        app:neoFill="@color/wp_paper"
+        app:neoShadow="3dp">
+
+        <TextView
+            android:id="@+id/chat_author"
+            style="@style/WP.Text.Small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            tools:text="You" />
+
+        <TextView
+            android:id="@+id/chat_text"
+            style="@style/WP.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textIsSelectable="true"
+            tools:text="Hello!" />
+    </com.weekplan.reminders.ui.NeoLinearLayout>
+</FrameLayout>
