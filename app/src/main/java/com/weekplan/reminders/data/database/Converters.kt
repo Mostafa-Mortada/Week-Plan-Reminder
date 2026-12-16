@@ -1,5 +1,5 @@
 package com.weekplan.reminders.data.database
-
+import com.weekplan.reminders.data.model.ChatRole
 import androidx.room.TypeConverter
 import com.weekplan.reminders.data.model.Frequency
 import java.time.DayOfWeek
@@ -39,4 +39,10 @@ class Converters {
         if (value.isEmpty()) return emptySet()
         return value.split(',').mapTo(linkedSetOf()) { DayOfWeek.valueOf(it) }
     }
+
+    @TypeConverter
+    fun chatRoleToString(value: ChatRole?): String? = value?.name
+
+    @TypeConverter
+    fun stringToChatRole(value: String?): ChatRole? = value?.let(ChatRole::valueOf)
 }
