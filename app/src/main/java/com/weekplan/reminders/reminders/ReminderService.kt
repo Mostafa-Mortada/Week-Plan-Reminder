@@ -8,10 +8,17 @@ import java.util.UUID
 enum class ScheduleStatus { EXACT, INEXACT, NOTIFIED, NOTIFICATIONS_DISABLED, NO_FUTURE_OCCURRENCE }
 
 // Use these methods from activity lifecycle callbacks and broadcast receivers.
-class ReminderService(context: Context) {
-    private val store = ReminderStore(context.applicationContext)
-    private val scheduler = ReminderScheduler(context.applicationContext)
-    private val notifications = ReminderNotifications(context.applicationContext)
+class ReminderService internal constructor(
+    private val store: ReminderStore,
+    private val scheduler: ReminderScheduler,
+    private val notifications: ReminderNotifications,
+    private val clock: () -> Instant = { Instant.now() },
+) {
+    constructor(context: Context) : this(
+        store = ReminderStore(context.applicationContext),
+        scheduler = ReminderScheduler(context.applicationContext),
+        notifications = ReminderNotifications(context.applicationContext),
+    )
 
     fun saveReminder(reminder: Reminder): ScheduleStatus {
         notifications.cancel(reminder.eventId)
@@ -34,7 +41,7 @@ class ReminderService(context: Context) {
 
     internal fun restoreReminder(reminder: Reminder, clockChanged: Boolean) {
         val record = store.get(reminder.eventId)
-        if (!clockChanged && record?.nextOccurrence?.isDeliverableAt(Instant.now()) == true) {
+        if (!clockChanged && record?.nextOccurrence?.isDeliverableAt(clock()) == true) {
             notifyOccurrence(record)
         }
         scheduleNext(reminder)
@@ -44,7 +51,7 @@ class ReminderService(context: Context) {
         val record = store.get(eventId) ?: return
         val occurrence = record.nextOccurrence ?: return
         if (record.alarmToken != alarmToken) return
-        if (occurrence.isDeliverableAt(Instant.now())) {
+        if (occurrence.isDeliverableAt(clock())) {
             notifyOccurrence(record)
         }
         scheduleNext(record.reminder)
@@ -66,7 +73,7 @@ class ReminderService(context: Context) {
         var notifiedNow = false
 
         while (true) {
-            val now = Instant.now()
+            val now = clock()
             val next = reminder.nextOccurrence(now, record.lastNotifiedDate)
             record = record.copy(nextOccurrence = next)
             store.save(record)
