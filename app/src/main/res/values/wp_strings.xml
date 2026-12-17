@@ -8,6 +8,7 @@
     <string name="planner_prev">‹ Prev</string>
     <string name="planner_today">Today</string>
     <string name="planner_next">Next ›</string>
+    <string name="planner_week_overview">Week Overview</string>
     <string name="planner_cd_prev">Previous week</string>
     <string name="planner_cd_today_button">Back to this week</string>
     <string name="planner_cd_next">Next week</string>

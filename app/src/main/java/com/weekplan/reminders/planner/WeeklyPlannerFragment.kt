@@ -41,6 +41,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
         val prev = view.findViewById<View>(R.id.week_prev)
         val today = view.findViewById<NeoTextView>(R.id.week_today)
         val next = view.findViewById<View>(R.id.week_next)
+        val overview = view.findViewById<View>(R.id.week_overview)
 
         val adapter = PlannerAdapter(
             onEventClick = { row -> navigator?.openEventDetails(row.item.occurrence.eventId, row.item.occurrence.occurrenceDate) },
@@ -55,6 +56,9 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
         prev.setOnClickListener { viewModel.showPreviousWeek() }
         next.setOnClickListener { viewModel.showNextWeek() }
         today.setOnClickListener { viewModel.showToday() }
+        overview.setOnClickListener {
+            startActivity(WeekOverviewActivity.intent(requireContext(), viewModel.state.value.weekStart))
+        }
 
         val white = requireContext().getColor(R.color.wp_paper)
         val yellow = requireContext().getColor(R.color.wp_yellow)
