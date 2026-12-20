@@ -1,5 +1,5 @@
-import 'week_data.dart';
-import 'week_overview_logic.dart';
+import 'package:flutter_week_overview/week_data.dart';
+import 'package:flutter_week_overview/week_overview_logic.dart';
 
 WeekOccurrence _occ({
   required int id,
@@ -77,20 +77,8 @@ WeekData sampleBusyWeek([DateTime? weekStart]) {
         endHour: 12,
         endMinute: 30,
       ),
-      _occ(
-        id: 7,
-        title: 'Study Session',
-        day: wed,
-        startHour: 18,
-        endHour: 20,
-      ),
-      _occ(
-        id: 8,
-        title: 'Sprint Retro',
-        day: fri,
-        startHour: 15,
-        endHour: 16,
-      ),
+      _occ(id: 7, title: 'Study Session', day: wed, startHour: 18, endHour: 20),
+      _occ(id: 8, title: 'Sprint Retro', day: fri, startHour: 15, endHour: 16),
       _occ(
         id: 9,
         title: 'Gym & Recovery',

@@ -30,7 +30,13 @@ class WeekOverviewApp extends StatelessWidget {
           onSurface: NeoColors.ink,
         ),
       ),
-      home: const WeekOverviewPage(),
+      onGenerateRoute: (settings) {
+        final initialWeek = DateTime.tryParse(settings.name ?? '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => WeekOverviewPage(initialWeek: initialWeek),
+        );
+      },
     );
   }
 }

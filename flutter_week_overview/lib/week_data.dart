@@ -2,21 +2,17 @@ import 'package:flutter/services.dart';
 
 const _weekChannel = MethodChannel('com.weekplan.reminders/week_overview');
 
-Future<WeekData> loadPlannerWeek() async {
-  final response = await _weekChannel.invokeMapMethod<String, Object?>(
+Future<WeekData> loadPlannerWeek(DateTime weekStart) async {
+  final rows = await _weekChannel.invokeListMethod<Map<Object?, Object?>>(
     'loadWeek',
+    {'weekStart': weekStart.toIso8601String().split('T').first},
   );
-  if (response == null) {
-    throw const FormatException('Missing week data');
+  if (rows == null) {
+    throw const FormatException('Missing planner events');
   }
-
-  final occurrences = response['occurrences'] as List<Object?>;
   return WeekData(
-    weekStart: DateTime.parse(response['weekStart'] as String),
-    occurrences: [
-      for (final row in occurrences)
-        WeekOccurrence.fromMessage(row as Map<Object?, Object?>),
-    ],
+    weekStart: weekStart,
+    occurrences: rows.map(WeekOccurrence.fromMessage).toList(),
   );
 }
 

@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <permission
+        android:name="com.weekplan.reminders.permission.READ_PLANNER"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".reminders.ReminderApplication"
         android:allowBackup="true"
@@ -18,6 +22,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.WeekPlanReminders">
+        <provider
+            android:name=".planner.PlannerWeekProvider"
+            android:authorities="com.weekplan.reminders.planner"
+            android:exported="true"
+            android:permission="com.weekplan.reminders.permission.READ_PLANNER" />
         <receiver
             android:name=".reminders.ReminderReceiver"
             android:exported="false">
@@ -29,12 +38,6 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
-        <activity
-            android:name=".planner.WeekOverviewActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
-            android:exported="false"
-            android:hardwareAccelerated="true"
-            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize"

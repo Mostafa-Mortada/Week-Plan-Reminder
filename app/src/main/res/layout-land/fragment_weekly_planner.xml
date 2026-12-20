@@ -99,6 +99,14 @@
                     android:text="@string/planner_next"
                     android:contentDescription="@string/planner_cd_next"
                     app:neoFill="@color/wp_paper"/>
+                <com.weekplan.reminders.ui.NeoTextView
+                    android:id="@+id/week_overview"
+                    style="@style/WP.Text.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/planner_week_overview"
+                    app:neoFill="@color/wp_paper"/>
             </com.weekplan.reminders.ui.NeoLinearLayout>
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>

@@ -56,8 +56,6 @@ android {
 }
 
 dependencies {
-    debugImplementation("com.weekplan.reminders.flutter_week_overview:flutter_debug:1.0")
-    releaseImplementation("com.weekplan.reminders.flutter_week_overview:flutter_release:1.0")
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)

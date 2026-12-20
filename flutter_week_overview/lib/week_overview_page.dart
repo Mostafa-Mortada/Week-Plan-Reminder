@@ -9,11 +9,13 @@ import 'week_overview_logic.dart';
 class WeekOverviewPage extends StatefulWidget {
   const WeekOverviewPage({
     super.key,
+    this.initialWeek,
     this.loadWeek = loadPlannerWeek,
     this.todayProvider,
   });
 
-  final Future<WeekData> Function() loadWeek;
+  final DateTime? initialWeek;
+  final Future<WeekData> Function(DateTime weekStart) loadWeek;
   final DateTime Function()? todayProvider;
 
   @override
@@ -26,13 +28,24 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
   String? _error;
   int _selectedDayIndex = 0;
   int _requestId = 0;
+  late DateTime _weekStart;
 
   DateTime _today() => dateOnly(widget.todayProvider?.call() ?? DateTime.now());
 
   @override
   void initState() {
     super.initState();
+    _weekStart = mondayOf(widget.initialWeek ?? _today());
     _fetchWeek();
+  }
+
+  void _showWeek(DateTime weekStart) {
+    _weekStart = weekStart;
+    _fetchWeek();
+  }
+
+  DateTime _weekWithOffset(int days) {
+    return DateTime(_weekStart.year, _weekStart.month, _weekStart.day + days);
   }
 
   Future<void> _fetchWeek() async {
@@ -43,7 +56,7 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
     });
 
     try {
-      final data = await widget.loadWeek();
+      final data = await widget.loadWeek(_weekStart);
       if (!mounted || requestId != _requestId) return;
       final summary = WeekOverviewSummary.fromWeekData(data);
       final selectedIndex = initialSelectedDayIndex(summary, _today());
@@ -67,7 +80,7 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
       final message = error.message?.trim();
       if (message != null && message.isNotEmpty) return message;
     }
-    return 'Could not load the selected week from the planner. Check connection and try again.';
+    return 'Could not load the selected week. Try again.';
   }
 
   @override
@@ -115,6 +128,24 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        Wrap(
+          spacing: 8,
+          children: [
+            OutlinedButton(
+              onPressed: () => _showWeek(_weekWithOffset(-7)),
+              child: const Text('Previous'),
+            ),
+            ElevatedButton(
+              onPressed: () => _showWeek(mondayOf(today)),
+              child: const Text('Today'),
+            ),
+            OutlinedButton(
+              onPressed: () => _showWeek(_weekWithOffset(7)),
+              child: const Text('Next'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         _WeekSummaryCard(summary: summary, offset: offset),
         if (summary.isEmpty) ...<Widget>[
           const SizedBox(height: 14),
@@ -151,9 +182,7 @@ class _WeekOverviewAppBar extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: NeoColors.bg,
-        border: Border(
-          bottom: BorderSide(color: NeoColors.ink, width: 2),
-        ),
+        border: Border(bottom: BorderSide(color: NeoColors.ink, width: 2)),
       ),
       child: SafeArea(
         bottom: false,
@@ -347,11 +376,7 @@ class _SkeletonEventCard extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -419,10 +444,7 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _WeekSummaryCard extends StatelessWidget {
-  const _WeekSummaryCard({
-    required this.summary,
-    required this.offset,
-  });
+  const _WeekSummaryCard({required this.summary, required this.offset});
 
   final WeekOverviewSummary summary;
   final int offset;
@@ -730,8 +752,9 @@ class _DayBarColumn extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: NeoFonts.mono,
                           fontSize: 10.5,
-                          fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: NeoColors.ink,
                         ),
                       ),
@@ -776,10 +799,7 @@ class _DayBarColumn extends StatelessWidget {
 }
 
 class _SelectedDaySchedule extends StatelessWidget {
-  const _SelectedDaySchedule({
-    required this.day,
-    required this.isToday,
-  });
+  const _SelectedDaySchedule({required this.day, required this.isToday});
 
   final DaySummary day;
   final bool isToday;
@@ -789,14 +809,14 @@ class _SelectedDaySchedule extends StatelessWidget {
     final countLabel = day.isEmpty
         ? 'FREE DAY'
         : day.count == 1
-            ? '1 EVENT'
-            : '${day.count} EVENTS';
+        ? '1 EVENT'
+        : '${day.count} EVENTS';
 
     final subtitleDetail = day.isEmpty
         ? 'Free day'
         : day.count == 1
-            ? '1 event'
-            : '${day.count} events';
+        ? '1 event'
+        : '${day.count} events';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -827,10 +847,7 @@ class _SelectedDaySchedule extends StatelessWidget {
                           ),
                         ),
                         if (isToday)
-                          const NeoChip(
-                            label: 'TODAY',
-                            fill: NeoColors.yellow,
-                          ),
+                          const NeoChip(label: 'TODAY', fill: NeoColors.yellow),
                       ],
                     ),
                     const SizedBox(height: 3),

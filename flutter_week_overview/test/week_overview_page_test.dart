@@ -3,10 +3,12 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_week_overview/main.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_week_overview/sample_week_data.dart';
 import 'package:flutter_week_overview/week_data.dart';
 import 'package:flutter_week_overview/week_overview_page.dart';
+
+import 'sample_week_data.dart';
 
 void main() {
   Widget wrap(Widget child) => MaterialApp(home: child);
@@ -17,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       wrap(
         WeekOverviewPage(
-          loadWeek: () async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
           todayProvider: () => DateTime(2026, 10, 21),
         ),
       ),
@@ -35,61 +37,73 @@ void main() {
     expect(find.text('Flutter UI Workshop'), findsOneWidget);
   });
 
-  testWidgets('default loader reads real occurrences via MethodChannel', (
+  const channel = MethodChannel('com.weekplan.reminders/week_overview');
+
+  testWidgets('opens the selected week and requests data when browsing', (
     tester,
   ) async {
-    const channel = MethodChannel('com.weekplan.reminders/week_overview');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final dispatcher = tester.binding.platformDispatcher;
+    dispatcher.defaultRouteNameTestValue = '2026-10-26';
+    addTearDown(dispatcher.clearDefaultRouteNameTestValue);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final requestedWeeks = <String>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'loadWeek');
-      return <String, Object?>{
-        'weekStart': '2026-10-26',
-        'occurrences': <Map<String, Object?>>[
-          <String, Object?>{
+      final week = call.arguments['weekStart'] as String;
+      requestedWeeks.add(week);
+      return [
+        if (week == '2026-10-26')
+          {
             'eventId': 12,
-            'title': 'Recurring Team Sync',
-            'occurrenceDate': '2026-10-26',
-            'startDateTime': '2026-10-26T09:30:00',
-            'endDateTime': '2026-10-26T10:30:00',
+            'title': 'Saved Kotlin event',
+            'occurrenceDate': week,
+            'startDateTime': '${week}T10:00',
+            'endDateTime': '${week}T11:00',
           },
-          <String, Object?>{
-            'eventId': 15,
-            'title': 'Lab Demo',
-            'occurrenceDate': '2026-10-28',
-            'startDateTime': '2026-10-28T14:00:00',
-            'endDateTime': '2026-10-28T15:00:00',
-          },
-        ],
-      };
+      ];
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-    await tester.pumpWidget(
-      wrap(
-        WeekOverviewPage(
-          todayProvider: () => DateTime(2026, 10, 21),
-        ),
-      ),
-    );
+    await tester.pumpWidget(const WeekOverviewApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Oct 26 – Nov 1, 2026'), findsOneWidget);
-    expect(find.text('NEXT WEEK'), findsOneWidget);
-    expect(find.text('2 EVENTS'), findsOneWidget);
-    expect(find.text('MONDAY'), findsOneWidget);
-    expect(find.text('Recurring Team Sync'), findsOneWidget);
+    expect(find.text('Saved Kotlin event'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('day_bar_2')));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('WEDNESDAY'), findsOneWidget);
-    expect(find.text('Lab Demo'), findsOneWidget);
+    expect(find.text('Nov 2 – 8, 2026'), findsOneWidget);
+    expect(find.text('FREE WEEK'), findsOneWidget);
+    expect(find.text('Saved Kotlin event'), findsNothing);
+
+    await tester.tap(find.text('Previous'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved Kotlin event'), findsOneWidget);
+    expect(requestedWeeks, ['2026-10-26', '2026-11-02', '2026-10-26']);
+  });
+
+  testWidgets('shows an install message when the planner is unavailable', (
+    tester,
+  ) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    const message = 'Install or update Week Plan Reminder to see your events.';
+    messenger.setMockMethodCallHandler(channel, (_) async {
+      throw PlatformException(code: 'PLANNER_UNAVAILABLE', message: message);
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await tester.pumpWidget(const WeekOverviewApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text(message), findsOneWidget);
+    expect(find.byKey(const Key('retry_button')), findsOneWidget);
+    expect(find.text('FREE WEEK'), findsNothing);
   });
 
   testWidgets('shows loading view while future is pending', (tester) async {
     final completer = Completer<WeekData>();
     await tester.pumpWidget(
-      wrap(WeekOverviewPage(loadWeek: () => completer.future)),
+      wrap(WeekOverviewPage(loadWeek: (_) => completer.future)),
     );
 
     expect(find.byKey(const Key('loading_view')), findsOneWidget);
@@ -110,7 +124,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 21),
-          loadWeek: () async {
+          loadWeek: (_) async {
             if (shouldFail) throw Exception('boom');
             return sampleBusyWeek(DateTime(2026, 10, 19));
           },
@@ -137,7 +151,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 21),
-          loadWeek: () async => sampleEmptyWeek(DateTime(2026, 10, 26)),
+          loadWeek: (_) async => sampleEmptyWeek(DateTime(2026, 10, 26)),
         ),
       ),
     );
@@ -158,7 +172,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 21),
-          loadWeek: () async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
         ),
       ),
     );
@@ -189,7 +203,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 10),
-          loadWeek: () async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
         ),
       ),
     );
