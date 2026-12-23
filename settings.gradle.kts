@@ -19,6 +19,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven("https://storage.googleapis.com/download.flutter.io") {
+            content { includeGroup("io.flutter") }
+        }
+        maven("flutter_week_overview/build/host/outputs/repo") {
+            content { includeGroup("com.weekplan.reminders.flutter_week_overview") }
+        }
     }
 }
 

@@ -4,6 +4,13 @@ val localProps = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
+val supportedAbis = setOf("armeabi-v7a", "arm64-v8a", "x86_64")
+val debugAbi = (project.findProperty("android.injected.build.abi") as? String)
+    ?.split(",")
+    ?.map { it.trim() }
+    ?.firstOrNull { it in supportedAbis }
+    ?: "arm64-v8a"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.ksp)
@@ -28,18 +35,28 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
-        }
     }
 
     buildTypes {
+        debug {
+            ndk {
+                abiFilters += debugAbi
+            }
+        }
         release {
+            ndk {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+    packaging {
+        jniLibs {
+            excludes += "**/libVkLayer_khronos_validation.so"
         }
     }
     compileOptions {
@@ -56,6 +73,8 @@ android {
 }
 
 dependencies {
+    debugImplementation("com.weekplan.reminders.flutter_week_overview:flutter_debug:1.0")
+    releaseImplementation("com.weekplan.reminders.flutter_week_overview:flutter_release:1.0")
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)

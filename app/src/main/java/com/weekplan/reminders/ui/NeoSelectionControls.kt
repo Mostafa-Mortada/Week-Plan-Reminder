@@ -65,10 +65,19 @@ private fun TextView.styleSelectionControl() {
         intArrayOf(Color.DKGRAY, context.getColor(R.color.wp_ink))))
     setBackgroundResource(R.drawable.neo_choice_background)
     if (this !is SwitchCompat) {
-        // The indicator reserves 4dp for its own label; each choice then ends
-        // with 12dp of space so adjacent pairs do not visually run together.
-        setPaddingRelative(paddingStart, paddingTop,
-            maxOf(paddingEnd, (12 * resources.displayMetrics.density).toInt()), paddingBottom)
+        val density = resources.displayMetrics.density
+        // CompoundButton draws buttonDrawable flush at x=0 and places text at
+        // intrinsicWidth + paddingStart, so enforce consistent gaps around the
+        // indicator, wrapped lines, and adjacent horizontal choices.
+        val minStart = (8 * density).toInt()
+        val minVertical = (8 * density).toInt()
+        val minEnd = (12 * density).toInt()
+        setPaddingRelative(
+            maxOf(paddingStart, minStart),
+            maxOf(paddingTop, minVertical),
+            maxOf(paddingEnd, minEnd),
+            maxOf(paddingBottom, minVertical),
+        )
     }
 }
 
@@ -100,6 +109,7 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
     }
 
     override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty) return
         val targetWidth = if (kind == SelectionKind.TRACK) 56f else 24f
         val targetHeight = if (kind == SelectionKind.TRACK) 28f else 24f
 
@@ -121,6 +131,8 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
             paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
             if (kind == SelectionKind.RADIO) {
                 canvas.drawCircle(12f, 12f, 10f, paint)
+            } else if (kind == SelectionKind.CHECK) {
+                canvas.drawRect(2f, 2f, targetWidth - 2f, targetHeight - 2f, paint)
             } else {
                 canvas.drawRect(1f, 1f, targetWidth - 1f, targetHeight - 1f, paint)
             }
@@ -132,6 +144,8 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
             paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
             if (kind == SelectionKind.RADIO) {
                 canvas.drawCircle(12f, 12f, 10f, paint)
+            } else if (kind == SelectionKind.CHECK) {
+                canvas.drawRect(2f, 2f, targetWidth - 2f, targetHeight - 2f, paint)
             } else {
                 canvas.drawRect(1f, 1f, targetWidth - 1f, targetHeight - 1f, paint)
             }
@@ -143,7 +157,7 @@ private class SelectionDrawable(context: Context, private val kind: SelectionKin
                 paint.strokeJoin = Paint.Join.MITER
                 paint.color = ink
                 paint.alpha = if (enabled) opacity else (opacity * 45 / 100)
-                val tick = Path().apply { moveTo(5f, 12f); lineTo(10f, 17f); lineTo(19f, 7f) }
+                val tick = Path().apply { moveTo(6f, 12f); lineTo(10f, 16.5f); lineTo(18f, 7.5f) }
                 canvas.drawPath(tick, paint)
             } else if (checked && kind == SelectionKind.RADIO) {
                 paint.style = Paint.Style.FILL

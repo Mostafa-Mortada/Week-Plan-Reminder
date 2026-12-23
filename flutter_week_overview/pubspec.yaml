@@ -1,5 +1,5 @@
 name: flutter_week_overview
-description: "A standalone Flutter week overview."
+description: "Flutter module for the Week Overview screen."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: none # Remove this line if you wish to publish to pub.dev
@@ -99,3 +99,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/jetbrains_mono_bold.ttf
           weight: 700
+
+  module:
+    androidX: true
+    androidPackage: com.weekplan.reminders.flutter_week_overview
+    iosBundleIdentifier: com.weekplan.reminders.flutterWeekOverview

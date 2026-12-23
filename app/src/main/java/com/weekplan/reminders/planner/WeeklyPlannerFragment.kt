@@ -1,10 +1,7 @@
 package com.weekplan.reminders.planner
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -59,18 +56,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
         prev.setOnClickListener { viewModel.showPreviousWeek() }
         next.setOnClickListener { viewModel.showNextWeek() }
         overview.setOnClickListener {
-            val intent = Intent(Intent.ACTION_MAIN)
-                .setClassName(
-                    "com.weekplan.flutter_week_overview",
-                    "com.weekplan.flutter_week_overview.MainActivity",
-                )
-                // FlutterActivity reads "route" as its initial Flutter route.
-                .putExtra("route", viewModel.state.value.weekStart.toString())
-            try {
-                startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(requireContext(), R.string.planner_overview_install, Toast.LENGTH_SHORT).show()
-            }
+            startActivity(WeekOverviewActivity.intent(requireContext(), viewModel.state.value.weekStart))
         }
         today.setOnClickListener { viewModel.showToday() }
 
