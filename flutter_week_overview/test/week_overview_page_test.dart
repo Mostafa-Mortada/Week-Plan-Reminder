@@ -33,7 +33,7 @@ void main() {
 
     expect(find.text('Oct 19 – 25, 2026'), findsOneWidget);
     expect(find.text('WEDNESDAY'), findsOneWidget);
-    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.byKey(const Key('today_chip')), findsOneWidget);
     expect(find.text('Flutter UI Workshop'), findsOneWidget);
   });
 
@@ -69,14 +69,17 @@ void main() {
 
     expect(find.text('Oct 26 – Nov 1, 2026'), findsOneWidget);
     expect(find.text('Saved Kotlin event'), findsOneWidget);
+    expect(find.text('‹ PREV'), findsOneWidget);
+    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('NEXT ›'), findsOneWidget);
 
-    await tester.tap(find.text('Next'));
+    await tester.tap(find.byKey(const Key('week_next_button')));
     await tester.pumpAndSettle();
     expect(find.text('Nov 2 – 8, 2026'), findsOneWidget);
     expect(find.text('FREE WEEK'), findsOneWidget);
     expect(find.text('Saved Kotlin event'), findsNothing);
 
-    await tester.tap(find.text('Previous'));
+    await tester.tap(find.byKey(const Key('week_prev_button')));
     await tester.pumpAndSettle();
     expect(find.text('Saved Kotlin event'), findsOneWidget);
     expect(requestedWeeks, ['2026-10-26', '2026-11-02', '2026-10-26']);
@@ -210,7 +213,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('MONDAY'), findsOneWidget);
-    expect(find.text('TODAY'), findsNothing);
+    expect(find.byKey(const Key('today_chip')), findsNothing);
     expect(find.text('Weekly Planning Sync'), findsOneWidget);
   });
 }

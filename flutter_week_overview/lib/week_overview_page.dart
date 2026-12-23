@@ -128,25 +128,13 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Wrap(
-          spacing: 8,
-          children: [
-            OutlinedButton(
-              onPressed: () => _showWeek(_weekWithOffset(-7)),
-              child: const Text('Previous'),
-            ),
-            ElevatedButton(
-              onPressed: () => _showWeek(mondayOf(today)),
-              child: const Text('Today'),
-            ),
-            OutlinedButton(
-              onPressed: () => _showWeek(_weekWithOffset(7)),
-              child: const Text('Next'),
-            ),
-          ],
+        _WeekSummaryCard(
+          summary: summary,
+          offset: offset,
+          onPrevious: () => _showWeek(_weekWithOffset(-7)),
+          onToday: () => _showWeek(mondayOf(today)),
+          onNext: () => _showWeek(_weekWithOffset(7)),
         ),
-        const SizedBox(height: 8),
-        _WeekSummaryCard(summary: summary, offset: offset),
         if (summary.isEmpty) ...<Widget>[
           const SizedBox(height: 14),
           const _EmptyWeekBanner(key: Key('empty_week_banner')),
@@ -444,10 +432,19 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _WeekSummaryCard extends StatelessWidget {
-  const _WeekSummaryCard({required this.summary, required this.offset});
+  const _WeekSummaryCard({
+    required this.summary,
+    required this.offset,
+    required this.onPrevious,
+    required this.onToday,
+    required this.onNext,
+  });
 
   final WeekOverviewSummary summary;
   final int offset;
+  final VoidCallback onPrevious;
+  final VoidCallback onToday;
+  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -515,7 +512,92 @@ class _WeekSummaryCard extends StatelessWidget {
               ],
             ],
           ),
+          const SizedBox(height: 14),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _NeoNavButton(
+                  key: const Key('week_prev_button'),
+                  label: '‹ PREV',
+                  semanticLabel: 'Previous week',
+                  fill: NeoColors.paper,
+                  onTap: onPrevious,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Opacity(
+                  opacity: offset == 0 ? 0.55 : 1.0,
+                  child: _NeoNavButton(
+                    key: const Key('week_today_button'),
+                    label: 'TODAY',
+                    semanticLabel: 'Back to this week',
+                    fill: offset == 0 ? NeoColors.paper : NeoColors.yellow,
+                    onTap: onToday,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _NeoNavButton(
+                  key: const Key('week_next_button'),
+                  label: 'NEXT ›',
+                  semanticLabel: 'Next week',
+                  fill: NeoColors.paper,
+                  onTap: onNext,
+                ),
+              ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _NeoNavButton extends StatelessWidget {
+  const _NeoNavButton({
+    super.key,
+    required this.label,
+    required this.semanticLabel,
+    required this.fill,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final Color fill;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Tooltip(
+        message: semanticLabel,
+        child: NeoBox(
+          height: 48,
+          fill: fill,
+          borderWidth: 2.5,
+          shadowOffset: 3,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: NeoFonts.mono,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: NeoColors.ink,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -847,7 +929,11 @@ class _SelectedDaySchedule extends StatelessWidget {
                           ),
                         ),
                         if (isToday)
-                          const NeoChip(label: 'TODAY', fill: NeoColors.yellow),
+                          const NeoChip(
+                            key: Key('today_chip'),
+                            label: 'TODAY',
+                            fill: NeoColors.yellow,
+                          ),
                       ],
                     ),
                     const SizedBox(height: 3),
