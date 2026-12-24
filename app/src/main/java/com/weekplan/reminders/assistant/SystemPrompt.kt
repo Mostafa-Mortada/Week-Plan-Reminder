@@ -33,7 +33,7 @@ object SystemPrompt {
         }
 
         return listOf(
-            "You are the assistant inside WeekPlan Reminders, an Android app for planning the week.",
+            "You are the assistant inside WeekPlan, an Android app for planning the week.",
             "Language: understand English and Arabic (both Modern Standard Arabic and Egyptian/colloquial Arabic " +
                 "in Arabic script, for example \"ضيف الجيم بكرة الساعة 6\" or \"إيه اللي عندي يوم الخميس؟\"). " +
                 "Reply in English when the user writes in English, and reply in clear Arabic script when the user " +

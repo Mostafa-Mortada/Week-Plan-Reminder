@@ -1,7 +1,7 @@
 <resources>
 
     <!--Event Creation-->
-    <string name="app_name">Week Plan Pro</string>
+    <string name="app_name">WeekPlan</string>
     <string name="event_form_title">Add Event</string>
     <string name="event_form_subtitle">Plan something for your week.</string>
     <string name="event_title_label">Event title *</string>
