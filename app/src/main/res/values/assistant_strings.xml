@@ -4,7 +4,7 @@
 
     <string name="assistant_brand">assistant</string>
     <string name="assistant_tag">AI</string>
-    <string name="assistant_tagline">Ask in English or Franco.</string>
+    <string name="assistant_tagline">Ask in English or Arabic.</string>
     <string name="assistant_hint">Message…</string>
     <string name="assistant_cd_input">Message to the assistant</string>
     <string name="assistant_send">Send</string>
@@ -15,7 +15,7 @@
     <string name="assistant_author_ai">Assistant</string>
 
     <string name="assistant_empty_title">Say hi</string>
-    <string name="assistant_empty_body">Soon I will read and edit your schedule. For now we can just chat.</string>
+    <string name="assistant_empty_body">Ask me in English or Arabic to check, add, edit, or delete your events.</string>
 
     <string name="assistant_error_no_key">No API key found. Add GEMINI_API_KEY to local.properties and rebuild.</string>
     <string name="assistant_error_network">No connection. Check your internet and try again.</string>

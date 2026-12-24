@@ -165,6 +165,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:textDirection="firstStrong"
             android:textStyle="bold" />
 
         <TextView
@@ -254,6 +255,7 @@
                 android:padding="12dp"
                 android:textColor="@color/wp_ink"
                 android:textColorHint="#777777"
+                android:textDirection="firstStrong"
                 android:textSize="14sp" />
         </com.weekplan.reminders.ui.NeoLinearLayout>
 

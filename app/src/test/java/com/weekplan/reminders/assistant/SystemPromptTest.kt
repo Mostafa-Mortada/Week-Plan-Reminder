@@ -19,4 +19,16 @@ class SystemPromptTest {
         assertTrue(prompt.contains("Fri 2027-01-01"))
         assertTrue(prompt.contains("Tue 2027-01-12"))
     }
+
+    @Test
+    fun `build supports English and Arabic script and forbids Franco replies`() {
+        val now = ZonedDateTime.of(2026, 12, 24, 9, 0, 0, 0, ZoneId.of("Africa/Cairo"))
+        val prompt = SystemPrompt.build(now)
+
+        assertTrue(prompt.contains("English and Arabic"))
+        assertTrue(prompt.contains("Never reply in Franco"))
+        assertTrue(prompt.contains("بكرة"))
+        assertTrue(prompt.contains("ASCII digits (0-9)"))
+        assertTrue(prompt.contains("MON,TUE,WED,THU,FRI,SAT,SUN"))
+    }
 }
