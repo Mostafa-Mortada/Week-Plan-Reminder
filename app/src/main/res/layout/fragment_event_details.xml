@@ -37,24 +37,58 @@
                 app:neoShadow="3dp" />
         </LinearLayout>
 
-        <!-- Heading -->
-        <TextView
-            android:id="@+id/details_heading"
-            style="@style/WP.Text.Display"
+        <!-- Heading with back button -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="@string/event_details_title"
-            android:textColor="@color/wp_ink"
-            android:textSize="26sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/event_details_description"
-            android:textColor="@color/wp_ink"
-            android:alpha="0.75" />
+            <com.weekplan.reminders.ui.NeoFrameLayout
+                android:id="@+id/details_back"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:contentDescription="@string/event_details_cd_back"
+                android:focusable="true"
+                app:neoFill="@color/wp_paper"
+                app:neoShadow="3dp"
+                app:neoStroke="2dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_arrow_back" />
+            </com.weekplan.reminders.ui.NeoFrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/details_heading"
+                    style="@style/WP.Text.Display"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/event_details_title"
+                    android:textColor="@color/wp_ink"
+                    android:textSize="26sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:alpha="0.75"
+                    android:text="@string/event_details_description"
+                    android:textColor="@color/wp_ink" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- Main details card -->
         <com.weekplan.reminders.ui.NeoLinearLayout

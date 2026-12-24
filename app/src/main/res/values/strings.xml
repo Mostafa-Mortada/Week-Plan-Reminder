@@ -19,6 +19,7 @@
     <string name="event_error_save">Couldn’t save the event. Please try again.</string>
 
      <!--Event Details-->
+    <string name="event_details_cd_back">Back</string>
     <string name="event_details_title">Event Details</string>
     <string name="event_details_date">Date</string>
     <string name="event_details_time">Time</string>

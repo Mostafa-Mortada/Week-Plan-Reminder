@@ -36,6 +36,10 @@ class EventDetailsFragment : Fragment(R.layout.fragment_event_details) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        view.findViewById<View>(R.id.details_back).setOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
         val titleText = view.findViewById<TextView>(R.id.details_event_title)
         val dateText = view.findViewById<TextView>(R.id.details_date)
         val timeText = view.findViewById<TextView>(R.id.details_time)
