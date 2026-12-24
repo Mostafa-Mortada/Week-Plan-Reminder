@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wp_bg"
+    android:orientation="vertical">
+
+    <!-- Compact landscape header: keeps mic language chip right next to Clear -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="4dp">
+
+        <TextView
+            style="@style/WP.Text.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/assistant_brand"
+            android:textColor="@color/wp_ink"
+            android:textSize="24sp" />
+
+        <com.weekplan.reminders.ui.NeoTextView
+            style="@style/WP.Text.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:rotation="-3"
+            android:text="@string/assistant_tag"
+            app:neoFill="@color/wp_green"
+            app:neoShadow="2dp" />
+
+        <com.weekplan.reminders.ui.NeoTextView
+            android:id="@+id/chat_listening"
+            style="@style/WP.Text.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/assistant_listening"
+            android:visibility="gone"
+            app:neoFill="@color/wp_pink"
+            app:neoShadow="2dp"
+            app:neoStroke="2dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.weekplan.reminders.ui.NeoTextView
+            android:id="@+id/chat_voice_lang"
+            style="@style/WP.Text.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:clickable="true"
+            android:contentDescription="@string/assistant_cd_voice_lang"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/assistant_voice_lang_en"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp" />
+
+        <com.weekplan.reminders.ui.NeoTextView
+            android:id="@+id/chat_clear"
+            style="@style/WP.Text.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:text="@string/assistant_clear"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp" />
+    </LinearLayout>
+
+    <!-- Messages + empty state -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/chat_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="4dp" />
+
+        <com.weekplan.reminders.ui.NeoLinearLayout
+            android:id="@+id/chat_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="16dp"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            app:neoDashed="true"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="0dp">
+
+            <TextView
+                style="@style/WP.Text.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/assistant_empty_title"
+                android:textColor="@color/wp_ink"
+                android:textSize="20sp" />
+
+            <TextView
+                style="@style/WP.Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/assistant_empty_body" />
+        </com.weekplan.reminders.ui.NeoLinearLayout>
+    </FrameLayout>
+
+    <!-- Error banner -->
+    <com.weekplan.reminders.ui.NeoLinearLayout
+        android:id="@+id/chat_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:visibility="gone"
+        app:neoFill="@color/wp_pink"
+        app:neoShadow="3dp">
+
+        <TextView
+            android:id="@+id/chat_error_text"
+            style="@style/WP.Text.Small"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.weekplan.reminders.ui.NeoTextView
+            android:id="@+id/chat_retry"
+            style="@style/WP.Text.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="40dp"
+            android:text="@string/assistant_retry"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp" />
+    </com.weekplan.reminders.ui.NeoLinearLayout>
+
+    <!-- Confirm card: shown while the assistant waits for approval of an edit or delete -->
+    <com.weekplan.reminders.ui.NeoLinearLayout
+        android:id="@+id/chat_confirm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone"
+        app:neoFill="@color/wp_orange"
+        app:neoShadow="4dp">
+
+        <TextView
+            android:id="@+id/chat_confirm_title"
+            style="@style/WP.Text.Display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/wp_ink"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/chat_confirm_event"
+            style="@style/WP.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textDirection="firstStrong"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/chat_confirm_details"
+            style="@style/WP.Text.Small"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.weekplan.reminders.ui.NeoTextView
+                android:id="@+id/chat_confirm_no"
+                style="@style/WP.Text.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:text="@string/assistant_confirm_no"
+                app:neoFill="@color/wp_paper"
+                app:neoShadow="3dp"
+                app:neoStroke="2dp" />
+
+            <com.weekplan.reminders.ui.NeoTextView
+                android:id="@+id/chat_confirm_yes"
+                style="@style/WP.Text.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/assistant_confirm_yes"
+                app:neoFill="@color/wp_green"
+                app:neoShadow="3dp"
+                app:neoStroke="2dp" />
+        </LinearLayout>
+    </com.weekplan.reminders.ui.NeoLinearLayout>
+
+    <!-- "Thinking" chip, only while a request is running -->
+    <com.weekplan.reminders.ui.NeoTextView
+        android:id="@+id/chat_thinking"
+        style="@style/WP.Text.Chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/assistant_thinking"
+        android:visibility="gone"
+        app:neoFill="@color/wp_blue"
+        app:neoShadow="2dp"
+        app:neoStroke="2dp" />
+
+    <!-- Input row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp">
+
+        <com.weekplan.reminders.ui.NeoLinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp">
+
+            <EditText
+                android:id="@+id/chat_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@null"
+                android:contentDescription="@string/assistant_cd_input"
+                android:fontFamily="@font/jetbrains_mono"
+                android:hint="@string/assistant_hint"
+                android:imeOptions="flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textMultiLine"
+                android:maxLines="2"
+                android:minHeight="48dp"
+                android:padding="12dp"
+                android:textColor="@color/wp_ink"
+                android:textColorHint="#777777"
+                android:textDirection="firstStrong"
+                android:textSize="14sp" />
+        </com.weekplan.reminders.ui.NeoLinearLayout>
+
+        <com.weekplan.reminders.ui.NeoFrameLayout
+            android:id="@+id/chat_mic"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:clickable="true"
+            android:contentDescription="@string/assistant_cd_mic_start"
+            android:focusable="true"
+            app:neoFill="@color/wp_paper"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp">
+
+            <ImageView
+                android:id="@+id/chat_mic_icon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mic" />
+        </com.weekplan.reminders.ui.NeoFrameLayout>
+
+        <com.weekplan.reminders.ui.NeoTextView
+            android:id="@+id/chat_send"
+            style="@style/WP.Text.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/assistant_send"
+            app:neoFill="@color/wp_yellow"
+            app:neoShadow="3dp"
+            app:neoStroke="2dp" />
+    </LinearLayout>
+</LinearLayout>

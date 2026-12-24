@@ -1,8 +1,11 @@
 package com.weekplan.reminders.assistant
 
+import java.time.DayOfWeek
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 /** Builds the system prompt. The date and a small calendar are injected on every request. */
@@ -13,14 +16,19 @@ object SystemPrompt {
     fun build(now: ZonedDateTime = ZonedDateTime.now()): String {
         val today = now.toLocalDate()
         val weekday = now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+        val thisWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
         // A lookup table beats asking a language model to do calendar arithmetic.
         val calendar = (0L..13L).joinToString("\n") { offset ->
             val day = today.plusDays(offset)
-            val label = when (offset) {
-                0L -> " (today)"
-                1L -> " (tomorrow)"
-                else -> ""
+            val weekStart = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val weeksAhead = ChronoUnit.WEEKS.between(thisWeekStart, weekStart)
+            val label = when {
+                offset == 0L -> " (today)"
+                offset == 1L -> " (tomorrow)"
+                weeksAhead == 0L -> " (this week)"
+                weeksAhead == 1L -> " (next week)"
+                else -> " (in $weeksAhead weeks)"
             }
             "${day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)} $day$label"
         }
@@ -36,6 +44,12 @@ object SystemPrompt {
             "Right now it is $weekday $today, ${now.format(timeFormat)} (24-hour clock). " +
                 "The user's timezone is ${now.zone.id}. Weeks run Monday to Sunday.",
             "Calendar for the next 14 days. Look dates up here instead of calculating them:\n$calendar",
+            "Date rules: ALWAYS copy the exact YYYY-MM-DD date verbatim from the calendar above. Never calculate " +
+                "dates by hand, and never invent or change the year (be especially careful when dates cross into a new year). " +
+                "When the user says \"<weekday>\", \"this <weekday>\", \"next <weekday>\", \"يوم <اليوم>\", or " +
+                "\"<اليوم> الجاي\", ALWAYS pick the earliest upcoming date for that weekday in the calendar (starting from tomorrow). " +
+                "Never skip ahead an extra week unless the user explicitly asks for \"in 2 weeks\", \"the week after next\", " +
+                "or \"الأسبوع اللي بعد الجاي\".",
             "Reading the schedule: use list_events and find_free_time. For any question about what is planned, " +
                 "or whether the user is free, call a tool first. Never guess or invent events. Tools only " +
                 "understand ASCII digits (0-9), ISO dates (YYYY-MM-DD), 24-hour times (HH:mm), and English weekday " +
@@ -49,7 +63,9 @@ object SystemPrompt {
                 "repeat, so say that. update_event and delete_event show the user a confirm card: read the tool " +
                 "result and report honestly whether the change was made or cancelled. Never claim you added, " +
                 "changed or deleted something unless the tool result says created, updated or deleted. " +
-                "If a result lists overlaps_with, mention the clash.",
+                "After create_event or update_event succeeds, read the exact date, weekday, start, and end fields " +
+                "from the tool result JSON and report that exact saved date and time to the user. Never state a " +
+                "different date than the tool result returned. If a result lists overlaps_with, mention the clash.",
         ).joinToString("\n\n")
     }
 }

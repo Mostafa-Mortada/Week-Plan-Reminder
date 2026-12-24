@@ -30,6 +30,7 @@ data class ChatUiState(
     val isSending: Boolean = false,
     val error: ChatError? = null,
     val pending: PendingAction? = null,
+    val voiceLocale: VoiceLocale = VoiceLocale.ENGLISH,
 )
 
 class ChatViewModel(
@@ -41,10 +42,16 @@ class ChatViewModel(
 
     private val sending = MutableStateFlow(false)
     private val error = MutableStateFlow<ChatError?>(null)
+    private val voiceLocale = MutableStateFlow(VoiceLocale.ENGLISH)
 
     val state: StateFlow<ChatUiState> =
-        combine(chats.messages, sending, error, gate.pending) { messages, isSending, err, pending ->
-            ChatUiState(messages, isSending, err, pending)
+        combine(
+            combine(chats.messages, sending, error, gate.pending) { messages, isSending, err, pending ->
+                ChatUiState(messages, isSending, err, pending)
+            },
+            voiceLocale,
+        ) { base, locale ->
+            base.copy(voiceLocale = locale)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState())
 
     fun send(text: String) {
@@ -69,6 +76,10 @@ class ChatViewModel(
         if (sending.value) return
         error.value = null
         viewModelScope.launch { chats.clear() }
+    }
+
+    fun toggleVoiceLocale() {
+        voiceLocale.value = voiceLocale.value.toggle()
     }
 
     private suspend fun requestReply() {

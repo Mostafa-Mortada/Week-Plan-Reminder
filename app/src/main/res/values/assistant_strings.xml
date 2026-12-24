@@ -4,7 +4,7 @@
 
     <string name="assistant_brand">assistant</string>
     <string name="assistant_tag">AI</string>
-    <string name="assistant_tagline">Ask in English or Arabic.</string>
+    <string name="assistant_tagline">Ask by text or voice in English or Arabic.</string>
     <string name="assistant_hint">Message…</string>
     <string name="assistant_cd_input">Message to the assistant</string>
     <string name="assistant_send">Send</string>
@@ -27,5 +27,18 @@
     <string name="assistant_confirm_delete">Delete this event?</string>
     <string name="assistant_confirm_yes">Confirm</string>
     <string name="assistant_confirm_no">Cancel</string>
+
+    <string name="assistant_voice_lang_en">Mic: EN</string>
+    <string name="assistant_voice_lang_ar">Mic: عربي</string>
+    <string name="assistant_listening">Listening…</string>
+    <string name="assistant_cd_mic_start">Start voice input</string>
+    <string name="assistant_cd_mic_stop">Stop voice input</string>
+    <string name="assistant_cd_voice_lang">Switch voice input language</string>
+    <string name="assistant_voice_prompt">Speak in English or Arabic…</string>
+    <string name="assistant_voice_permission_denied">Microphone permission is needed for voice chat.</string>
+    <string name="assistant_voice_unavailable">Voice recognition is not available on this device.</string>
+    <string name="assistant_voice_no_match">Didn\'t catch that. Tap the mic and try again.</string>
+    <string name="assistant_voice_network_error">Voice recognition needs an internet connection.</string>
+    <string name="assistant_voice_error">Voice input failed. Try again.</string>
 
 </resources>

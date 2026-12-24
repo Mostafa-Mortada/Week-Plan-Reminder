@@ -31,4 +31,19 @@ class SystemPromptTest {
         assertTrue(prompt.contains("ASCII digits (0-9)"))
         assertTrue(prompt.contains("MON,TUE,WED,THU,FRI,SAT,SUN"))
     }
+
+    @Test
+    fun `build labels weeks and enforces verbatim earliest upcoming date rules`() {
+        val now = ZonedDateTime.of(2026, 12, 24, 8, 50, 0, 0, ZoneId.of("Africa/Cairo"))
+        val prompt = SystemPrompt.build(now)
+
+        assertTrue(prompt.contains("Thu 2026-12-24 (today)"))
+        assertTrue(prompt.contains("Fri 2026-12-25 (tomorrow)"))
+        assertTrue(prompt.contains("Sun 2026-12-27 (this week)"))
+        assertTrue(prompt.contains("Tue 2026-12-29 (next week)"))
+        assertTrue(prompt.contains("Tue 2027-01-05 (in 2 weeks)"))
+        assertTrue(prompt.contains("copy the exact YYYY-MM-DD date verbatim"))
+        assertTrue(prompt.contains("earliest upcoming date for that weekday"))
+        assertTrue(prompt.contains("Never state a different date than the tool result returned"))
+    }
 }
