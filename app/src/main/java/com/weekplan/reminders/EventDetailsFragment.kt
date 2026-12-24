@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weekplan.reminders.data.AppGraph
 import com.weekplan.reminders.data.model.Event
 import com.weekplan.reminders.data.model.Frequency
+import com.weekplan.reminders.planner.WeekMath
 import com.weekplan.reminders.ui.NeoTextView
 import com.weekplan.reminders.ui.NeoDialogFragment
 import kotlinx.coroutines.CancellationException
@@ -136,7 +137,7 @@ class EventDetailsFragment : Fragment(R.layout.fragment_event_details) {
             Frequency.DAILY -> getString(R.string.event_details_daily)
             Frequency.WEEKLY -> {
                 val days = event.repeatRule.weekdays
-                    .sortedBy { it.value }
+                    .sortedBy(WeekMath::weekdayOrder)
                     .joinToString(", ") {
                         it.getDisplayName(TextStyle.SHORT, Locale.getDefault())
                     }

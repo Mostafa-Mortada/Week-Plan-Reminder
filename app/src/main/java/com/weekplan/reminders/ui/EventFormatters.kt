@@ -4,6 +4,7 @@ import android.content.Context
 import com.weekplan.reminders.R
 import com.weekplan.reminders.data.model.Event
 import com.weekplan.reminders.data.model.Frequency
+import com.weekplan.reminders.planner.WeekMath
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -25,7 +26,7 @@ object EventFormatters {
             Frequency.DAILY -> parts.add(context.getString(R.string.planner_repeat_daily))
             Frequency.WEEKLY -> {
                 val days = event.repeatRule.weekdays
-                    .sortedBy { it.value }
+                    .sortedBy(WeekMath::weekdayOrder)
                     .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
                 if (days.isNotEmpty()) {
                     parts.add(context.getString(R.string.planner_repeat_days, days))

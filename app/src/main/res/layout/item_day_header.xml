@@ -32,7 +32,7 @@
                 android:textAllCaps="true"
                 android:textColor="@color/wp_ink"
                 android:textSize="18sp"
-                tools:text="Monday" />
+                tools:text="Saturday" />
 
             <com.weekplan.reminders.ui.NeoTextView
                 android:id="@+id/today_badge"

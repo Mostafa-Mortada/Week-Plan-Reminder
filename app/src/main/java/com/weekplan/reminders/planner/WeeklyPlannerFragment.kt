@@ -75,7 +75,7 @@ class WeeklyPlannerFragment : Fragment(R.layout.fragment_weekly_planner) {
             adapter.submitList(state.rows) {
                 if (state.status != PlannerStatus.LOADING && state.weekStart != scrolledWeek) {
                     scrolledWeek = state.weekStart
-                    // Land on today's header in the current week, otherwise on Monday.
+                    // Land on today's header in the current week, otherwise on Saturday.
                     layoutManager.scrollToPositionWithOffset(state.todayRowIndex ?: 0, 0)
                 }
             }

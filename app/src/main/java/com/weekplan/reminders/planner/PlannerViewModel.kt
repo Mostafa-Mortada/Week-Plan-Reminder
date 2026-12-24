@@ -21,7 +21,9 @@ class PlannerViewModel(
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
-    private var weekStart: LocalDate = savedState.get<String>("week_start")?.let(LocalDate::parse)
+    private var weekStart: LocalDate = savedState.get<String>("week_start")
+        ?.let(LocalDate::parse)
+        ?.let(WeekMath::weekStartOf)
         ?: WeekMath.weekStartOf(today())
     private var shownToday: LocalDate = today()
     private var loadJob: Job? = null

@@ -36,8 +36,8 @@ class PlannerViewModelTest {
 
     private lateinit var closeable: AutoCloseable
     private lateinit var changes: MutableSharedFlow<Unit>
-    private var currentDay = LocalDate.of(2026, 10, 21) // Wednesday, weekStart = 2026-10-19
-    private val weekStart = LocalDate.of(2026, 10, 19)
+    private var currentDay = LocalDate.of(2026, 10, 21) // Wednesday, weekStart = 2026-10-17 (Saturday)
+    private val weekStart = LocalDate.of(2026, 10, 17)
 
     @Before
     fun setUp() {
@@ -114,7 +114,7 @@ class PlannerViewModelTest {
 
     @Test
     fun `restores weekStart from SavedStateHandle`() = runTest(mainDispatcherRule.testDispatcher) {
-        val savedStart = LocalDate.of(2026, 11, 2)
+        val savedStart = LocalDate.of(2026, 10, 31)
         whenever(repository.getOccurrences(savedStart, savedStart.plusDays(6))).thenReturn(emptyList())
         val savedState = SavedStateHandle(mapOf("week_start" to savedStart.toString()))
 

@@ -25,11 +25,12 @@ class SystemPromptTest {
         val now = ZonedDateTime.of(2026, 12, 24, 9, 0, 0, 0, ZoneId.of("Africa/Cairo"))
         val prompt = SystemPrompt.build(now)
 
+        assertTrue(prompt.contains("Weeks run Saturday to Friday."))
         assertTrue(prompt.contains("English and Arabic"))
         assertTrue(prompt.contains("Never reply in Franco"))
         assertTrue(prompt.contains("بكرة"))
         assertTrue(prompt.contains("ASCII digits (0-9)"))
-        assertTrue(prompt.contains("MON,TUE,WED,THU,FRI,SAT,SUN"))
+        assertTrue(prompt.contains("SAT,SUN,MON,TUE,WED,THU,FRI"))
     }
 
     @Test
@@ -39,8 +40,10 @@ class SystemPromptTest {
 
         assertTrue(prompt.contains("Thu 2026-12-24 (today)"))
         assertTrue(prompt.contains("Fri 2026-12-25 (tomorrow)"))
-        assertTrue(prompt.contains("Sun 2026-12-27 (this week)"))
+        assertTrue(prompt.contains("Sat 2026-12-26 (next week)"))
         assertTrue(prompt.contains("Tue 2026-12-29 (next week)"))
+        assertTrue(prompt.contains("Fri 2027-01-01 (next week)"))
+        assertTrue(prompt.contains("Sat 2027-01-02 (in 2 weeks)"))
         assertTrue(prompt.contains("Tue 2027-01-05 (in 2 weeks)"))
         assertTrue(prompt.contains("copy the exact YYYY-MM-DD date verbatim"))
         assertTrue(prompt.contains("earliest upcoming date for that weekday"))

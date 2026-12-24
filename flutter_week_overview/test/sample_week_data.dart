@@ -19,42 +19,50 @@ WeekOccurrence _occ({
   );
 }
 
-/// Mock busy week with uneven load, overlapping events, and open days.
+/// Mock busy week (Saturday to Friday) with uneven load, overlapping events, and open days.
 WeekData sampleBusyWeek([DateTime? weekStart]) {
-  final mon = mondayOf(weekStart ?? DateTime.now());
-  final tue = DateTime(mon.year, mon.month, mon.day + 1);
-  final wed = DateTime(mon.year, mon.month, mon.day + 2);
-  final fri = DateTime(mon.year, mon.month, mon.day + 4);
-  final sat = DateTime(mon.year, mon.month, mon.day + 5);
-  // Thursday and Sunday are intentionally free (0 events).
+  final sat = weekStartOf(weekStart ?? DateTime.now());
+  final mon = DateTime(sat.year, sat.month, sat.day + 2);
+  final tue = DateTime(sat.year, sat.month, sat.day + 3);
+  final wed = DateTime(sat.year, sat.month, sat.day + 4);
+  final fri = DateTime(sat.year, sat.month, sat.day + 6);
+  // Sunday and Thursday are intentionally free (0 events).
 
   return WeekData(
-    weekStart: mon,
+    weekStart: sat,
     occurrences: <WeekOccurrence>[
       _occ(
         id: 1,
         title: 'Weekly Planning Sync',
-        day: mon,
+        day: sat,
         startHour: 9,
         endHour: 10,
       ),
       _occ(
         id: 2,
         title: 'Mobile Architecture Review',
-        day: mon,
+        day: sat,
         startHour: 14,
         endHour: 15,
         endMinute: 30,
       ),
       _occ(
         id: 3,
+        title: 'Gym & Recovery',
+        day: mon,
+        startHour: 10,
+        startMinute: 30,
+        endHour: 12,
+      ),
+      _occ(
+        id: 4,
         title: 'Database Migration Check',
         day: tue,
         startHour: 11,
         endHour: 12,
       ),
       _occ(
-        id: 4,
+        id: 5,
         title: 'Morning Standup',
         day: wed,
         startHour: 9,
@@ -62,14 +70,14 @@ WeekData sampleBusyWeek([DateTime? weekStart]) {
         endMinute: 30,
       ),
       _occ(
-        id: 5,
+        id: 6,
         title: 'Flutter UI Workshop',
         day: wed,
         startHour: 10,
         endHour: 12,
       ),
       _occ(
-        id: 6,
+        id: 7,
         title: 'Client Demo Prep',
         day: wed,
         startHour: 11,
@@ -77,25 +85,17 @@ WeekData sampleBusyWeek([DateTime? weekStart]) {
         endHour: 12,
         endMinute: 30,
       ),
-      _occ(id: 7, title: 'Study Session', day: wed, startHour: 18, endHour: 20),
-      _occ(id: 8, title: 'Sprint Retro', day: fri, startHour: 15, endHour: 16),
-      _occ(
-        id: 9,
-        title: 'Gym & Recovery',
-        day: sat,
-        startHour: 10,
-        startMinute: 30,
-        endHour: 12,
-      ),
+      _occ(id: 8, title: 'Study Session', day: wed, startHour: 18, endHour: 20),
+      _occ(id: 9, title: 'Sprint Retro', day: fri, startHour: 15, endHour: 16),
     ],
   );
 }
 
-/// Mock completely free week (defaults to next week's Monday).
+/// Mock completely free week (defaults to next week's Saturday).
 WeekData sampleEmptyWeek([DateTime? weekStart]) {
-  final currentMon = mondayOf(DateTime.now());
-  final mon = weekStart != null
-      ? mondayOf(weekStart)
-      : DateTime(currentMon.year, currentMon.month, currentMon.day + 7);
-  return WeekData(weekStart: mon, occurrences: const <WeekOccurrence>[]);
+  final currentSat = weekStartOf(DateTime.now());
+  final sat = weekStart != null
+      ? weekStartOf(weekStart)
+      : DateTime(currentSat.year, currentSat.month, currentSat.day + 7);
+  return WeekData(weekStart: sat, occurrences: const <WeekOccurrence>[]);
 }

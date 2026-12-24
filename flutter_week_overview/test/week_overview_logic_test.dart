@@ -22,24 +22,24 @@ WeekOccurrence _occ({
 
 void main() {
   group('date and week helpers', () {
-    test('mondayOf returns Monday of the week', () {
-      expect(mondayOf(DateTime(2026, 10, 21, 14, 30)), DateTime(2026, 10, 19));
-      expect(mondayOf(DateTime(2026, 10, 19)), DateTime(2026, 10, 19));
-      expect(mondayOf(DateTime(2026, 10, 25)), DateTime(2026, 10, 19));
+    test('weekStartOf returns Saturday of the week', () {
+      expect(weekStartOf(DateTime(2026, 10, 17)), DateTime(2026, 10, 17));
+      expect(weekStartOf(DateTime(2026, 10, 21, 14, 30)), DateTime(2026, 10, 17));
+      expect(weekStartOf(DateTime(2026, 10, 23)), DateTime(2026, 10, 17));
     });
 
-    test('weekDays returns 7 consecutive days across month and DST', () {
-      final days = weekDays(DateTime(2026, 10, 26));
+    test('weekDays returns 7 consecutive days starting Saturday across month and DST', () {
+      final days = weekDays(DateTime(2026, 10, 31));
       expect(days.length, 7);
-      expect(days.first, DateTime(2026, 10, 26));
-      expect(days.last, DateTime(2026, 11, 1));
+      expect(days.first, DateTime(2026, 10, 31));
+      expect(days.last, DateTime(2026, 11, 6));
     });
 
     test('weekOffset and relativeWeekLabel compute expected offsets', () {
       final today = DateTime(2026, 10, 21);
-      expect(weekOffset(DateTime(2026, 10, 19), today), 0);
-      expect(weekOffset(DateTime(2026, 10, 26), today), 1);
-      expect(weekOffset(DateTime(2026, 10, 12), today), -1);
+      expect(weekOffset(DateTime(2026, 10, 17), today), 0);
+      expect(weekOffset(DateTime(2026, 10, 24), today), 1);
+      expect(weekOffset(DateTime(2026, 10, 10), today), -1);
       expect(relativeWeekLabel(0), 'THIS WEEK');
       expect(relativeWeekLabel(1), 'NEXT WEEK');
       expect(relativeWeekLabel(-1), 'LAST WEEK');
@@ -48,11 +48,11 @@ void main() {
     });
 
     test('formatWeekRange handles same-month, cross-month, and cross-year', () {
-      expect(formatWeekRange(DateTime(2026, 10, 19)), 'Oct 19 – 25, 2026');
-      expect(formatWeekRange(DateTime(2026, 10, 26)), 'Oct 26 – Nov 1, 2026');
+      expect(formatWeekRange(DateTime(2026, 10, 17)), 'Oct 17 – 23, 2026');
+      expect(formatWeekRange(DateTime(2026, 10, 31)), 'Oct 31 – Nov 6, 2026');
       expect(
-        formatWeekRange(DateTime(2026, 12, 28)),
-        'Dec 28, 2026 – Jan 3, 2027',
+        formatWeekRange(DateTime(2026, 12, 26)),
+        'Dec 26, 2026 – Jan 1, 2027',
       );
     });
 
@@ -66,18 +66,18 @@ void main() {
 
   group('WeekOverviewSummary', () {
     test('filters out-of-week events, sorts, and detects overlaps', () {
-      final mon = DateTime(2026, 10, 19);
+      final sat = DateTime(2026, 10, 17);
       final wed = DateTime(2026, 10, 21);
-      final nextMon = DateTime(2026, 10, 26);
+      final nextSat = DateTime(2026, 10, 24);
 
       final data = WeekData(
-        weekStart: mon,
+        weekStart: sat,
         occurrences: <WeekOccurrence>[
-          _occ(id: 99, title: 'Out of week', day: nextMon, startHour: 9, endHour: 10),
+          _occ(id: 99, title: 'Out of week', day: nextSat, startHour: 9, endHour: 10),
           _occ(id: 3, title: 'Touching', day: wed, startHour: 12, endHour: 13),
           _occ(id: 2, title: 'Overlap B', day: wed, startHour: 11, endHour: 12),
           _occ(id: 1, title: 'Overlap A', day: wed, startHour: 10, endHour: 11, endMinute: 30),
-          _occ(id: 4, title: 'Monday Task', day: mon, startHour: 9, endHour: 10),
+          _occ(id: 4, title: 'Saturday Task', day: sat, startHour: 9, endHour: 10),
         ],
       );
 
@@ -88,7 +88,7 @@ void main() {
       expect(summary.freeDayCount, 5);
       expect(summary.isEmpty, isFalse);
 
-      final wedSummary = summary.days[2];
+      final wedSummary = summary.days[4];
       expect(
         wedSummary.occurrences.map((e) => e.title).toList(),
         <String>['Overlap A', 'Overlap B', 'Touching'],
@@ -100,7 +100,7 @@ void main() {
 
     test('handles empty week cleanly', () {
       final summary = WeekOverviewSummary.fromWeekData(
-        WeekData(weekStart: DateTime(2026, 10, 26), occurrences: const []),
+        WeekData(weekStart: DateTime(2026, 10, 24), occurrences: const []),
       );
       expect(summary.isEmpty, isTrue);
       expect(summary.totalEvents, 0);
@@ -109,13 +109,13 @@ void main() {
       expect(summary.freeDayCount, 7);
     });
 
-    test('initialSelectedDayIndex selects today if inside week else Monday', () {
+    test('initialSelectedDayIndex selects today if inside week else Saturday', () {
       final summary = WeekOverviewSummary.fromWeekData(
-        WeekData(weekStart: DateTime(2026, 10, 19), occurrences: const []),
+        WeekData(weekStart: DateTime(2026, 10, 17), occurrences: const []),
       );
-      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 22)), 3);
-      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 18)), 0);
-      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 26)), 0);
+      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 22)), 5);
+      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 16)), 0);
+      expect(initialSelectedDayIndex(summary, DateTime(2026, 10, 24)), 0);
     });
   });
 }

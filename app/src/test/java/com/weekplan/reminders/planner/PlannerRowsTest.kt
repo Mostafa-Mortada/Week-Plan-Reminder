@@ -13,7 +13,7 @@ import java.time.LocalTime
 
 class PlannerRowsTest {
 
-    private val weekStart = LocalDate.of(2026, 10, 19)
+    private val weekStart = LocalDate.of(2026, 10, 17) // Saturday
 
     private fun occurrence(
         id: Long,
@@ -65,8 +65,8 @@ class PlannerRowsTest {
         assertEquals(PlannerRow.WeekEmpty(todayInWeek), inWeekState.rows.first())
         // 1 WeekEmpty + 7 * (DayHeader + EmptyDay) = 15 rows
         assertEquals(15, inWeekState.rows.size)
-        // WeekEmpty (0), Mon hdr (1), Mon empty (2), Tue hdr (3), Tue empty (4), Wed hdr (5)
-        assertEquals(5, inWeekState.todayRowIndex)
+        // WeekEmpty (0), Sat hdr (1), Sat empty (2), Sun (3,4), Mon (5,6), Tue (7,8), Wed hdr (9)
+        assertEquals(9, inWeekState.todayRowIndex)
 
         val todayOutside = LocalDate.of(2026, 10, 12)
         val outWeekState = PlannerRows.build(weekStart, todayOutside, PlannerStatus.CONTENT)
@@ -90,10 +90,10 @@ class PlannerRowsTest {
             occurrences = listOf(outOfWeek, b, a, shorter, earlier),
         )
 
-        val mondayEvents = state.rows.filterIsInstance<PlannerRow.Event>()
-        assertEquals(listOf(1L, 4L, 3L, 2L), mondayEvents.map { it.item.event.id })
+        val saturdayEvents = state.rows.filterIsInstance<PlannerRow.Event>()
+        assertEquals(listOf(1L, 4L, 3L, 2L), saturdayEvents.map { it.item.event.id })
         // Early (8-9) touches Short (9-9:30) so Early does not overlap; Short, alpha, Beta all start at 9:00 so they overlap.
-        assertEquals(listOf(false, true, true, true), mondayEvents.map { it.overlaps })
+        assertEquals(listOf(false, true, true, true), saturdayEvents.map { it.overlaps })
     }
 
     @Test

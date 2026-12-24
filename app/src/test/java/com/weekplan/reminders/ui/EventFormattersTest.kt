@@ -76,10 +76,13 @@ class EventFormattersTest {
     }
 
     @Test
-    fun `formatMeta sorts selected weekdays Monday to Sunday`() {
+    fun `formatMeta sorts selected weekdays Saturday to Friday`() {
         val ev = event(
-            RepeatRule(Frequency.WEEKLY, setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)),
+            RepeatRule(
+                Frequency.WEEKLY,
+                setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY, DayOfWeek.SATURDAY, DayOfWeek.WEDNESDAY),
+            ),
         )
-        assertEquals("↻ Mon, Wed, Fri", ev.formatMeta(context, Locale.US))
+        assertEquals("↻ Sat, Mon, Wed, Fri", ev.formatMeta(context, Locale.US))
     }
 }

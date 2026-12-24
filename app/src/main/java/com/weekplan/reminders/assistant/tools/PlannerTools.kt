@@ -13,6 +13,7 @@ import com.weekplan.reminders.data.model.Event
 import com.weekplan.reminders.data.model.Frequency
 import com.weekplan.reminders.data.model.RepeatRule
 import com.weekplan.reminders.data.repository.EventRepository
+import com.weekplan.reminders.planner.WeekMath
 import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONException
@@ -361,7 +362,7 @@ class PlannerTools(
         text.split(',', ' ', ';').map { it.trim() }.filter { it.isNotEmpty() }.mapTo(linkedSetOf()) { token ->
             val prefix = token.uppercase(Locale.ENGLISH).take(3)
             DayOfWeek.values().firstOrNull { it.name.startsWith(prefix) }
-                ?: throw ToolInputException("Unknown weekday \"$token\". Use MON, TUE, WED, THU, FRI, SAT, SUN.")
+                ?: throw ToolInputException("Unknown weekday \"$token\". Use SAT, SUN, MON, TUE, WED, THU, FRI.")
         }
 
     // ---- Describing events ------------------------------------------------------------------
@@ -388,7 +389,7 @@ class PlannerTools(
         Frequency.DAILY -> "daily"
         Frequency.WEEKLY ->
             if (rule.weekdays.isEmpty()) "weekly"
-            else "weekly on " + rule.weekdays.sortedBy { it.value }.joinToString(",") { it.name.take(3) }
+            else "weekly on " + rule.weekdays.sortedBy(WeekMath::weekdayOrder).joinToString(",") { it.name.take(3) }
     }
 
     private fun describeReminder(minutes: Int?): String = when (minutes) {

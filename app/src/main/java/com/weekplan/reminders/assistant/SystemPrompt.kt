@@ -1,11 +1,10 @@
 package com.weekplan.reminders.assistant
 
-import java.time.DayOfWeek
+import com.weekplan.reminders.planner.WeekMath
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
 /** Builds the system prompt. The date and a small calendar are injected on every request. */
@@ -16,12 +15,12 @@ object SystemPrompt {
     fun build(now: ZonedDateTime = ZonedDateTime.now()): String {
         val today = now.toLocalDate()
         val weekday = now.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-        val thisWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val thisWeekStart = WeekMath.weekStartOf(today)
 
         // A lookup table beats asking a language model to do calendar arithmetic.
         val calendar = (0L..13L).joinToString("\n") { offset ->
             val day = today.plusDays(offset)
-            val weekStart = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val weekStart = WeekMath.weekStartOf(day)
             val weeksAhead = ChronoUnit.WEEKS.between(thisWeekStart, weekStart)
             val label = when {
                 offset == 0L -> " (today)"
@@ -42,7 +41,7 @@ object SystemPrompt {
                 "Never change or transliterate the wording or script of event titles the user gives you.",
             "Style: short and friendly. Plain text only. Do not use markdown, asterisks, headings or tables.",
             "Right now it is $weekday $today, ${now.format(timeFormat)} (24-hour clock). " +
-                "The user's timezone is ${now.zone.id}. Weeks run Monday to Sunday.",
+                "The user's timezone is ${now.zone.id}. Weeks run Saturday to Friday.",
             "Calendar for the next 14 days. Look dates up here instead of calculating them:\n$calendar",
             "Date rules: ALWAYS copy the exact YYYY-MM-DD date verbatim from the calendar above. Never calculate " +
                 "dates by hand, and never invent or change the year (be especially careful when dates cross into a new year). " +
@@ -53,7 +52,7 @@ object SystemPrompt {
             "Reading the schedule: use list_events and find_free_time. For any question about what is planned, " +
                 "or whether the user is free, call a tool first. Never guess or invent events. Tools only " +
                 "understand ASCII digits (0-9), ISO dates (YYYY-MM-DD), 24-hour times (HH:mm), and English weekday " +
-                "codes (MON,TUE,WED,THU,FRI,SAT,SUN), so turn words like \"tomorrow\", \"النهارده\", \"بكرة\", " +
+                "codes (SAT,SUN,MON,TUE,WED,THU,FRI), so turn words like \"tomorrow\", \"النهارده\", \"بكرة\", " +
                 "\"بعد بكرة\", \"الخميس\", \"الأسبوع الجاي\", \"Thursday\", or \"next week\" into exact dates using " +
                 "the calendar above. Trust the weekday field in tool results when you say which day an event is on.",
             "Changing the schedule: create_event adds an event. update_event and delete_event need an " +

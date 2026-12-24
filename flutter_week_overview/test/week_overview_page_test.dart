@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(
       wrap(
         WeekOverviewPage(
-          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 17)),
           todayProvider: () => DateTime(2026, 10, 21),
         ),
       ),
@@ -31,7 +31,7 @@ void main() {
     expect(find.text('FLUTTER'), findsNothing);
     expect(find.byIcon(Icons.refresh), findsNothing);
 
-    expect(find.text('Oct 19 – 25, 2026'), findsOneWidget);
+    expect(find.text('Oct 17 – 23, 2026'), findsOneWidget);
     expect(find.text('WEDNESDAY'), findsOneWidget);
     expect(find.byKey(const Key('today_chip')), findsOneWidget);
     expect(find.text('Flutter UI Workshop'), findsOneWidget);
@@ -43,7 +43,7 @@ void main() {
     tester,
   ) async {
     final dispatcher = tester.binding.platformDispatcher;
-    dispatcher.defaultRouteNameTestValue = '2026-10-26';
+    dispatcher.defaultRouteNameTestValue = '2026-10-24';
     addTearDown(dispatcher.clearDefaultRouteNameTestValue);
     final messenger = tester.binding.defaultBinaryMessenger;
     final requestedWeeks = <String>[];
@@ -52,7 +52,7 @@ void main() {
       final week = call.arguments['weekStart'] as String;
       requestedWeeks.add(week);
       return [
-        if (week == '2026-10-26')
+        if (week == '2026-10-24')
           {
             'eventId': 12,
             'title': 'Saved Kotlin event',
@@ -67,7 +67,7 @@ void main() {
     await tester.pumpWidget(const WeekOverviewApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Oct 26 – Nov 1, 2026'), findsOneWidget);
+    expect(find.text('Oct 24 – 30, 2026'), findsOneWidget);
     expect(find.text('Saved Kotlin event'), findsOneWidget);
     expect(find.text('‹ PREV'), findsOneWidget);
     expect(find.text('TODAY'), findsOneWidget);
@@ -75,14 +75,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('week_next_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Nov 2 – 8, 2026'), findsOneWidget);
+    expect(find.text('Oct 31 – Nov 6, 2026'), findsOneWidget);
     expect(find.text('FREE WEEK'), findsOneWidget);
     expect(find.text('Saved Kotlin event'), findsNothing);
 
     await tester.tap(find.byKey(const Key('week_prev_button')));
     await tester.pumpAndSettle();
     expect(find.text('Saved Kotlin event'), findsOneWidget);
-    expect(requestedWeeks, ['2026-10-26', '2026-11-02', '2026-10-26']);
+    expect(requestedWeeks, ['2026-10-24', '2026-10-31', '2026-10-24']);
   });
 
   testWidgets('shows an install message when the planner is unavailable', (
@@ -112,11 +112,11 @@ void main() {
     expect(find.byKey(const Key('loading_view')), findsOneWidget);
     expect(find.text('LOADING WEEK'), findsOneWidget);
 
-    completer.complete(sampleBusyWeek(DateTime(2026, 10, 19)));
+    completer.complete(sampleBusyWeek(DateTime(2026, 10, 17)));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('loading_view')), findsNothing);
-    expect(find.text('Oct 19 – 25, 2026'), findsOneWidget);
+    expect(find.text('Oct 17 – 23, 2026'), findsOneWidget);
   });
 
   testWidgets('shows error view and recovers when retry is tapped', (
@@ -129,7 +129,7 @@ void main() {
           todayProvider: () => DateTime(2026, 10, 21),
           loadWeek: (_) async {
             if (shouldFail) throw Exception('boom');
-            return sampleBusyWeek(DateTime(2026, 10, 19));
+            return sampleBusyWeek(DateTime(2026, 10, 17));
           },
         ),
       ),
@@ -144,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('error_view')), findsNothing);
-    expect(find.text('Oct 19 – 25, 2026'), findsOneWidget);
+    expect(find.text('Oct 17 – 23, 2026'), findsOneWidget);
   });
 
   testWidgets('renders empty week banner, 7 bars, and empty day card', (
@@ -154,7 +154,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 21),
-          loadWeek: (_) async => sampleEmptyWeek(DateTime(2026, 10, 26)),
+          loadWeek: (_) async => sampleEmptyWeek(DateTime(2026, 10, 24)),
         ),
       ),
     );
@@ -163,7 +163,7 @@ void main() {
     expect(find.byKey(const Key('empty_week_banner')), findsOneWidget);
     expect(find.text('FREE WEEK'), findsOneWidget);
     expect(find.text('0 EVENTS'), findsOneWidget);
-    expect(find.text('MONDAY'), findsOneWidget);
+    expect(find.text('SATURDAY'), findsOneWidget);
     expect(find.byKey(const Key('empty_day_card')), findsOneWidget);
     for (var i = 0; i < 7; i++) {
       expect(find.byKey(Key('day_bar_$i')), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 21),
-          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 17)),
         ),
       ),
     );
@@ -185,34 +185,34 @@ void main() {
     expect(find.text('WEDNESDAY'), findsOneWidget);
     expect(find.text('OVERLAP'), findsNWidgets(2));
 
-    // Tap Thursday (free day).
-    await tester.tap(find.byKey(const Key('day_bar_3')));
+    // Tap Thursday (index 5, free day).
+    await tester.tap(find.byKey(const Key('day_bar_5')));
     await tester.pumpAndSettle();
     expect(find.text('THURSDAY'), findsOneWidget);
     expect(find.byKey(const Key('empty_day_card')), findsOneWidget);
 
-    // Tap Monday (2 events).
+    // Tap Saturday (index 0, 2 events).
     await tester.tap(find.byKey(const Key('day_bar_0')));
     await tester.pumpAndSettle();
-    expect(find.text('MONDAY'), findsOneWidget);
+    expect(find.text('SATURDAY'), findsOneWidget);
     expect(find.text('Weekly Planning Sync'), findsOneWidget);
     expect(find.text('Mobile Architecture Review'), findsOneWidget);
   });
 
-  testWidgets('selects Monday when today is outside displayed week', (
+  testWidgets('selects Saturday when today is outside displayed week', (
     tester,
   ) async {
     await tester.pumpWidget(
       wrap(
         WeekOverviewPage(
           todayProvider: () => DateTime(2026, 10, 10),
-          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 19)),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 17)),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('MONDAY'), findsOneWidget);
+    expect(find.text('SATURDAY'), findsOneWidget);
     expect(find.byKey(const Key('today_chip')), findsNothing);
     expect(find.text('Weekly Planning Sync'), findsOneWidget);
   });

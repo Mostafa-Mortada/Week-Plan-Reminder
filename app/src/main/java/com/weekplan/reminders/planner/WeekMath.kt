@@ -7,11 +7,14 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-/** Date helpers for the planner. Weeks start on Monday (team agreement, plan task 1.2). */
+/** Date helpers for the planner. Weeks start on Saturday and end on Friday. */
 object WeekMath {
 
     fun weekStartOf(date: LocalDate): LocalDate =
-        date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY))
+
+    /** Sort index within a Saturday-to-Friday week (SATURDAY=0 .. FRIDAY=6). */
+    fun weekdayOrder(day: DayOfWeek): Int = (day.value + 1) % 7
 
     fun weekDays(weekStart: LocalDate): List<LocalDate> = (0L..6L).map { weekStart.plusDays(it) }
 
@@ -20,8 +23,8 @@ object WeekMath {
         ChronoUnit.WEEKS.between(weekStartOf(today), weekStart).toInt()
 
     /**
-     * "Oct 19 – 25, 2026", "Oct 26 – Nov 1, 2026" (month boundary),
-     * "Dec 28, 2026 – Jan 3, 2027" (year boundary).
+     * "Oct 17 – 23, 2026", "Oct 31 – Nov 6, 2026" (month boundary),
+     * "Dec 26, 2026 – Jan 1, 2027" (year boundary).
      */
     fun formatWeekRange(weekStart: LocalDate, locale: Locale = Locale.getDefault()): String {
         val end = weekStart.plusDays(6)

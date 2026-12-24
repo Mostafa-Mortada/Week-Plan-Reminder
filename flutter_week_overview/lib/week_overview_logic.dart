@@ -2,10 +2,11 @@ import 'week_data.dart';
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// Returns the Monday of the week containing [d] (DST-safe).
-DateTime mondayOf(DateTime d) {
+/// Returns the Saturday starting the week containing [d] (DST-safe).
+DateTime weekStartOf(DateTime d) {
   final clean = dateOnly(d);
-  return DateTime(clean.year, clean.month, clean.day - (clean.weekday - 1));
+  final daysSinceSaturday = (clean.weekday + 1) % 7;
+  return DateTime(clean.year, clean.month, clean.day - daysSinceSaturday);
 }
 
 /// Returns 7 consecutive calendar days starting at [weekStart] (DST-safe).
@@ -21,8 +22,8 @@ List<DateTime> weekDays(DateTime weekStart) {
 /// Whole-week offset relative to the week containing [today] (0 = this week).
 int weekOffset(DateTime weekStart, DateTime today) {
   final start = DateTime.utc(weekStart.year, weekStart.month, weekStart.day);
-  final thisMon = mondayOf(today);
-  final current = DateTime.utc(thisMon.year, thisMon.month, thisMon.day);
+  final thisStart = weekStartOf(today);
+  final current = DateTime.utc(thisStart.year, thisStart.month, thisStart.day);
   return start.difference(current).inDays ~/ 7;
 }
 
@@ -122,7 +123,7 @@ class WeekOverviewSummary {
   bool get isEmpty => totalEvents == 0;
 }
 
-/// Picks today's index (0..6) when [today] falls in [summary], otherwise Monday (0).
+/// Picks today's index (0..6) when [today] falls in [summary], otherwise Saturday (0).
 int initialSelectedDayIndex(WeekOverviewSummary summary, DateTime today) {
   final target = dateOnly(today);
   for (var i = 0; i < summary.days.length; i++) {
@@ -192,7 +193,7 @@ const List<String> _fullWeekdays = <String>[
   'Sunday',
 ];
 
-/// Matches native `WeekMath.formatWeekRange` (e.g. "Oct 19 – 25, 2026").
+/// Matches native `WeekMath.formatWeekRange` (e.g. "Oct 17 – 23, 2026").
 String formatWeekRange(DateTime weekStart) {
   final start = dateOnly(weekStart);
   final end = DateTime(start.year, start.month, start.day + 6);

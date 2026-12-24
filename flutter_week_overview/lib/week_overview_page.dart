@@ -35,7 +35,7 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
   @override
   void initState() {
     super.initState();
-    _weekStart = mondayOf(widget.initialWeek ?? _today());
+    _weekStart = weekStartOf(widget.initialWeek ?? _today());
     _fetchWeek();
   }
 
@@ -132,7 +132,7 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
           summary: summary,
           offset: offset,
           onPrevious: () => _showWeek(_weekWithOffset(-7)),
-          onToday: () => _showWeek(mondayOf(today)),
+          onToday: () => _showWeek(weekStartOf(today)),
           onNext: () => _showWeek(_weekWithOffset(7)),
         ),
         if (summary.isEmpty) ...<Widget>[

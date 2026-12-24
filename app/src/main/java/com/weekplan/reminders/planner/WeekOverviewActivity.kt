@@ -30,7 +30,7 @@ class WeekOverviewActivity : FlutterActivity() {
 
                 val weekStart = call.argument<String>("weekStart")?.let { raw ->
                     try {
-                        LocalDate.parse(raw).takeIf { it.dayOfWeek == DayOfWeek.MONDAY }
+                        LocalDate.parse(raw).takeIf { it.dayOfWeek == DayOfWeek.SATURDAY }
                     } catch (_: DateTimeParseException) {
                         null
                     }
