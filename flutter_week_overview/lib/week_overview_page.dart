@@ -11,11 +11,13 @@ class WeekOverviewPage extends StatefulWidget {
     super.key,
     this.initialWeek,
     this.loadWeek = loadPlannerWeek,
+    this.onOpenEvent = openPlannerEventDetails,
     this.todayProvider,
   });
 
   final DateTime? initialWeek;
   final Future<WeekData> Function(DateTime weekStart) loadWeek;
+  final Future<void> Function(int eventId, DateTime occurrenceDate) onOpenEvent;
   final DateTime Function()? todayProvider;
 
   @override
@@ -36,7 +38,14 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
   void initState() {
     super.initState();
     _weekStart = weekStartOf(widget.initialWeek ?? _today());
+    setPlannerWeekRefreshHandler(() => _fetchWeek(preserveSelectedDay: true));
     _fetchWeek();
+  }
+
+  @override
+  void dispose() {
+    setPlannerWeekRefreshHandler(null);
+    super.dispose();
   }
 
   void _showWeek(DateTime weekStart) {
@@ -48,7 +57,7 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
     return DateTime(_weekStart.year, _weekStart.month, _weekStart.day + days);
   }
 
-  Future<void> _fetchWeek() async {
+  Future<void> _fetchWeek({bool preserveSelectedDay = false}) async {
     final requestId = ++_requestId;
     setState(() {
       _loading = true;
@@ -59,7 +68,9 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
       final data = await widget.loadWeek(_weekStart);
       if (!mounted || requestId != _requestId) return;
       final summary = WeekOverviewSummary.fromWeekData(data);
-      final selectedIndex = initialSelectedDayIndex(summary, _today());
+      final selectedIndex = preserveSelectedDay && _summary != null
+          ? _selectedDayIndex.clamp(0, summary.days.length - 1)
+          : initialSelectedDayIndex(summary, _today());
       setState(() {
         _loading = false;
         _summary = summary;
@@ -154,6 +165,8 @@ class _WeekOverviewPageState extends State<WeekOverviewPage> {
         _SelectedDaySchedule(
           day: selectedDay,
           isToday: selectedDay.date == today,
+          onOpenEvent: (occ) =>
+              widget.onOpenEvent(occ.eventId, occ.occurrenceDate),
         ),
       ],
     );
@@ -881,10 +894,15 @@ class _DayBarColumn extends StatelessWidget {
 }
 
 class _SelectedDaySchedule extends StatelessWidget {
-  const _SelectedDaySchedule({required this.day, required this.isToday});
+  const _SelectedDaySchedule({
+    required this.day,
+    required this.isToday,
+    required this.onOpenEvent,
+  });
 
   final DaySummary day;
   final bool isToday;
+  final ValueChanged<WeekOccurrence> onOpenEvent;
 
   @override
   Widget build(BuildContext context) {
@@ -968,6 +986,7 @@ class _SelectedDaySchedule extends StatelessWidget {
               child: _OccurrenceCard(
                 occurrence: occ,
                 isOverlapping: isOverlapping,
+                onTap: () => onOpenEvent(occ),
               ),
             );
           }),
@@ -1004,81 +1023,97 @@ class _OccurrenceCard extends StatelessWidget {
   const _OccurrenceCard({
     required this.occurrence,
     required this.isOverlapping,
+    required this.onTap,
   });
 
   final WeekOccurrence occurrence;
   final bool isOverlapping;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final fill = NeoColors.eventColorForId(occurrence.eventId);
 
-    return NeoBox(
-      fill: fill,
-      shadowOffset: 3,
-      padding: const EdgeInsets.all(12),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            SizedBox(
-              width: 82,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    formatTime12h(occurrence.start),
-                    style: const TextStyle(
-                      fontFamily: NeoFonts.mono,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: NeoColors.ink,
+    return Semantics(
+      button: true,
+      label: '${occurrence.title}, open details',
+      child: NeoBox(
+        key: Key('event_card_${occurrence.eventId}'),
+        fill: fill,
+        shadowOffset: 3,
+        padding: const EdgeInsets.all(12),
+        onTap: onTap,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SizedBox(
+                width: 82,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      formatTime12h(occurrence.start),
+                      style: const TextStyle(
+                        fontFamily: NeoFonts.mono,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: NeoColors.ink,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '→ ${formatTime12h(occurrence.end)}',
-                    style: const TextStyle(
-                      fontFamily: NeoFonts.mono,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w400,
-                      color: NeoColors.ink,
+                    const SizedBox(height: 2),
+                    Text(
+                      '→ ${formatTime12h(occurrence.end)}',
+                      style: const TextStyle(
+                        fontFamily: NeoFonts.mono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        color: NeoColors.ink,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const VerticalDivider(
-              width: 24,
-              thickness: 2,
-              color: NeoColors.ink,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  if (isOverlapping) ...<Widget>[
-                    const NeoChip(label: 'OVERLAP', fill: NeoColors.pink),
-                    const SizedBox(height: 6),
                   ],
-                  Text(
-                    occurrence.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: NeoFonts.display,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                      color: NeoColors.ink,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+              const VerticalDivider(
+                width: 24,
+                thickness: 2,
+                color: NeoColors.ink,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (isOverlapping) ...<Widget>[
+                      const NeoChip(label: 'OVERLAP', fill: NeoColors.pink),
+                      const SizedBox(height: 6),
+                    ],
+                    Text(
+                      occurrence.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: NeoFonts.display,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        color: NeoColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Center(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: NeoColors.ink,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

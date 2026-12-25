@@ -20,7 +20,7 @@
             style="@style/WP.Text.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/assistant_brand"
+            android:text="@string/planner_brand"
             android:textColor="@color/wp_ink"
             android:textSize="24sp" />
 

@@ -46,6 +46,10 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".EventDetailsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".MainActivity"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">

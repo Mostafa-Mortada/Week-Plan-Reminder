@@ -47,7 +47,12 @@ void main() {
     addTearDown(dispatcher.clearDefaultRouteNameTestValue);
     final messenger = tester.binding.defaultBinaryMessenger;
     final requestedWeeks = <String>[];
+    Map<Object?, Object?>? openedEvent;
     messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'openEventDetails') {
+        openedEvent = call.arguments as Map<Object?, Object?>;
+        return null;
+      }
       expect(call.method, 'loadWeek');
       final week = call.arguments['weekStart'] as String;
       requestedWeeks.add(week);
@@ -83,6 +88,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved Kotlin event'), findsOneWidget);
     expect(requestedWeeks, ['2026-10-24', '2026-10-31', '2026-10-24']);
+
+    await tester.ensureVisible(find.text('Saved Kotlin event'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved Kotlin event'));
+    await tester.pumpAndSettle();
+    expect(openedEvent, {'eventId': 12, 'occurrenceDate': '2026-10-24'});
   });
 
   testWidgets('shows an install message when the planner is unavailable', (
@@ -215,5 +226,83 @@ void main() {
     expect(find.text('SATURDAY'), findsOneWidget);
     expect(find.byKey(const Key('today_chip')), findsNothing);
     expect(find.text('Weekly Planning Sync'), findsOneWidget);
+  });
+
+  testWidgets('tapping an event card invokes onOpenEvent with id and date', (
+    tester,
+  ) async {
+    int? tappedId;
+    DateTime? tappedDate;
+    await tester.pumpWidget(
+      wrap(
+        WeekOverviewPage(
+          todayProvider: () => DateTime(2026, 10, 21),
+          loadWeek: (_) async => sampleBusyWeek(DateTime(2026, 10, 17)),
+          onOpenEvent: (eventId, occurrenceDate) async {
+            tappedId = eventId;
+            tappedDate = occurrenceDate;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('event_card_6')));
+    await tester.tap(find.byKey(const Key('event_card_6')));
+    await tester.pumpAndSettle();
+
+    expect(tappedId, 6);
+    expect(tappedDate, DateTime(2026, 10, 21));
+  });
+
+  testWidgets('refreshWeek reloads data while keeping selected day', (
+    tester,
+  ) async {
+    var loadCount = 0;
+    await tester.pumpWidget(
+      wrap(
+        WeekOverviewPage(
+          todayProvider: () => DateTime(2026, 10, 21),
+          loadWeek: (weekStart) async {
+            loadCount++;
+            if (loadCount == 1) {
+              return sampleBusyWeek(weekStart);
+            }
+            return WeekData(
+              weekStart: weekStart,
+              occurrences: [
+                WeekOccurrence(
+                  eventId: 42,
+                  title: 'Updated Thursday Event',
+                  occurrenceDate: DateTime(2026, 10, 22),
+                  start: DateTime(2026, 10, 22, 10, 0),
+                  end: DateTime(2026, 10, 22, 11, 0),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Select Thursday (index 5, initially free).
+    await tester.tap(find.byKey(const Key('day_bar_5')));
+    await tester.pumpAndSettle();
+    expect(find.text('THURSDAY'), findsOneWidget);
+    expect(find.byKey(const Key('empty_day_card')), findsOneWidget);
+
+    // Simulate returning from EventDetailsActivity.
+    final codec = const StandardMethodCodec();
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      channel.name,
+      codec.encodeMethodCall(const MethodCall('refreshWeek')),
+      (_) {},
+    );
+    await tester.pumpAndSettle();
+
+    expect(loadCount, 2);
+    expect(find.text('THURSDAY'), findsOneWidget);
+    expect(find.text('Updated Thursday Event'), findsOneWidget);
   });
 }

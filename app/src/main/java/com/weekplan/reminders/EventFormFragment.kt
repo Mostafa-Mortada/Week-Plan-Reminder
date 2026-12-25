@@ -412,10 +412,13 @@ class EventFormFragment : Fragment(R.layout.fragment_event_form) {
                     if (existingEvent != null) {
                         AppGraph.eventRepository.updateEvent(event)
 
-                        parentFragmentManager.popBackStack(
-                            "event_details",
-                            FragmentManager.POP_BACK_STACK_INCLUSIVE
-                        )
+                        if (!parentFragmentManager.popBackStackImmediate(
+                                "event_details",
+                                FragmentManager.POP_BACK_STACK_INCLUSIVE,
+                            )
+                        ) {
+                            requireActivity().finish()
+                        }
                     } else {
                         AppGraph.eventRepository.createEvent(event)
                         parentFragmentManager.popBackStack()

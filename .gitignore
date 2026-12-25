@@ -16,3 +16,6 @@ local.properties
 .vscode
 .idea/
 *.apk
+*.mp4
+/commercial-video
+/old-versions

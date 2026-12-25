@@ -16,6 +16,28 @@ Future<WeekData> loadPlannerWeek(DateTime weekStart) async {
   );
 }
 
+Future<void> openPlannerEventDetails(
+  int eventId,
+  DateTime occurrenceDate,
+) async {
+  await _weekChannel.invokeMethod<void>('openEventDetails', {
+    'eventId': eventId,
+    'occurrenceDate': occurrenceDate.toIso8601String().split('T').first,
+  });
+}
+
+void setPlannerWeekRefreshHandler(VoidCallback? onRefresh) {
+  if (onRefresh == null) {
+    _weekChannel.setMethodCallHandler(null);
+    return;
+  }
+  _weekChannel.setMethodCallHandler((call) async {
+    if (call.method == 'refreshWeek') {
+      onRefresh();
+    }
+  });
+}
+
 class WeekData {
   const WeekData({required this.weekStart, required this.occurrences});
 

@@ -57,7 +57,11 @@ class EventDetailsFragment : Fragment(R.layout.fragment_event_details) {
             viewLifecycleOwner.lifecycleScope.launch {
                 try {
                     AppGraph.eventRepository.deleteEvent(eventId)
-                    parentFragmentManager.popBackStack()
+                    if (parentFragmentManager.backStackEntryCount > 0) {
+                        parentFragmentManager.popBackStack()
+                    } else {
+                        requireActivity().finish()
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {

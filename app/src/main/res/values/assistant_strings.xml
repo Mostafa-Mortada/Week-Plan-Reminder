@@ -2,8 +2,7 @@
 <resources>
     <string name="nav_assistant">Assistant</string>
 
-    <string name="assistant_brand">assistant</string>
-    <string name="assistant_tag">AI</string>
+    <string name="assistant_tag">AI Assistant</string>
     <string name="assistant_tagline">Ask by text or voice in English or Arabic.</string>
     <string name="assistant_hint">Message…</string>
     <string name="assistant_send">Send</string>
