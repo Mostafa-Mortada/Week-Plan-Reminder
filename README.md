@@ -15,7 +15,7 @@
 
 **Organize your hours, optimize your week.**
 
-A weekly planner and reminder app built with native **Kotlin (Android)** and an embedded **Flutter** Week Overview module — all shipped together as a **single APK**. It helps you organize your Saturday–Friday week, get timely reminders, and manage events by **text or voice (English & Arabic)** through a built-in Gemini AI assistant, wrapped in a crisp neobrutalist UI.
+A weekly planner and reminder app built with native **Kotlin (Android)** and an embedded **Flutter** Week Overview module — all shipped together as a **single APK**. It helps you organize your Saturday–Friday week, get timely reminders, and manage events by **text or voice (English & Arabic)** through a built-in Gemini AI assistant.
 
 </div>
 
@@ -25,9 +25,13 @@ A weekly planner and reminder app built with native **Kotlin (Android)** and an 
 
 <div align="center">
 
-[![Watch the WeekPlan Commercial Video](docs/media/commercial-thumbnail.png)](docs/media/WeekPlan.mp4)
+<a href="https://drive.google.com/file/d/1L3RysevCI1ehutNjrs3v8pfAY756PTMP/view?usp=drive_link">
+  <img src="docs/media/commercial-thumbnail.png" alt="Watch the WeekPlan Commercial Video" width="720" />
+</a>
 
-**[▶ Watch / Download WeekPlan Commercial Video (`WeekPlan.mp4`)](docs/media/WeekPlan.mp4)**
+<br />
+
+**[▶ Watch Demo Video on Google Drive](https://drive.google.com/file/d/1L3RysevCI1ehutNjrs3v8pfAY756PTMP/view?usp=drive_link)**
 
 </div>
 
@@ -37,40 +41,42 @@ A weekly planner and reminder app built with native **Kotlin (Android)** and an 
 
 All four screens below share one cohesive **Saturday–Friday week (Dec 19 – 25, 2026)**, focused on **Wednesday, Dec 23**, showcasing recurring events, custom reminder offsets, overlap detection, Week Overview analytics, and English/Arabic AI assistant actions.
 
+<div align="center">
 <table>
   <tr>
-    <th align="center" width="50%">Home (Today Dashboard)</th>
-    <th align="center" width="50%">Weekly Planner</th>
+    <td align="center" width="500">
+      <div align="center"><b>Home (Today Dashboard)</b></div>
+      <br />
+      <img src="docs/screenshots/home.png" alt="Home (Today Dashboard)" width="280" />
+    </td>
+    <td align="center" width="500">
+      <div align="center"><b>Weekly Planner</b></div>
+      <br />
+      <img src="docs/screenshots/planner.png" alt="Weekly Planner" width="280" />
+    </td>
   </tr>
   <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/home.png" alt="WeekPlan Home Today Dashboard" width="280" />
+    <td align="center" width="500">
+      <div align="center"><b>AI Assistant Chat (Text &amp; Voice)</b></div>
+      <br />
+      <img src="docs/screenshots/ai-assistant-chat.png" alt="AI Assistant Chat" width="280" />
     </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/planner.png" alt="WeekPlan Weekly Planner" width="280" />
-    </td>
-  </tr>
-  <tr>
-    <th align="center" width="50%">Week Overview (Embedded Flutter)</th>
-    <th align="center" width="50%">AI Assistant Chat (Text &amp; Voice)</th>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/week-overview.png" alt="WeekPlan Flutter Week Overview" width="280" />
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/ai-assistant-chat.png" alt="WeekPlan AI Assistant Chat" width="280" />
+    <td align="center" width="500">
+      <div align="center"><b>Week Overview (Embedded Flutter)</b></div>
+      <br />
+      <img src="docs/screenshots/week-overview.png" alt="Week Overview (Embedded Flutter)" width="280" />
     </td>
   </tr>
 </table>
+</div>
 
 ---
 
 ## Features
 
-- **Today Dashboard (Home)** — See what's happening now or coming up next, finished-event strikethrough styling, daily event count, quick actions (`+ Add Event`, `View Week`), and your full schedule for the day at a glance.
+- **Today Dashboard (Home)** — See what's happening now or coming up next, finished-event badges, overlap indicators, daily event count, quick actions (`+ Add Event`, `View Week`), and your full schedule for the day at a glance.
 - **Weekly Planner (Saturday–Friday)** — Browse Saturday–Friday agendas with `Prev / Today / Next` week switching, relative week chips, overlap badges, and per-day `+` event creation.
-- **Week Overview (Embedded Flutter)** — Interactive **SAT–FRI** bar chart with summary stats (`total events`, `busiest day`, `free days`), Neobrutalist week navigation buttons, and **tappable event cards that navigate straight to native Event Details**. Runs inside the same APK over a `MethodChannel`, so there's no second APK to install.
+- **Week Overview (Embedded Flutter)** — Interactive **SAT–FRI** bar chart with summary stats (`total events`, `busiest day`, `free days`), week navigation buttons, and **tappable event cards that navigate straight to native Event Details**. Runs inside the same APK over a `MethodChannel`, so there's no second APK to install.
 - **Event Details & Safe Deletion** — Dedicated back navigation, full metadata display (date, time, repeat rule, reminder, notes), editing, and series-safe delete confirmation.
 - **Recurring Events & Exact Reminders** — Schedule non-repeating, daily, or custom-weekday repeats, pick a default reminder offset in Settings, and keep alarms accurate even after reboots, app updates, or time zone changes.
 - **AI Assistant (Text & Voice, English & Arabic)** — Chat with a Gemini-powered assistant (via OkHttp) using typing or voice input (`Mic: EN` / `Mic: عربي`) to check your schedule, find free time, or create, edit, and delete events — with an interactive **Confirmation Gate** before any edit or deletion goes through. Supports right-to-left Arabic rendering seamlessly.
@@ -89,13 +95,13 @@ All four screens below share one cohesive **Saturday–Friday week (Dec 19 – 2
 │       ├── planner/         # Weekly planner (Sat–Fri) + WeekOverviewActivity (Flutter host)
 │       ├── reminders/       # Alarm scheduling, broadcast receiver, notifications
 │       ├── settings/        # Reminder defaults & notification/alarm permissions
-│       └── ui/              # Custom neobrutalist views, dialogs, and controls
+│       └── ui/              # Custom views, dialogs, and controls
 ├── flutter_week_overview/   # Embedded Flutter module (built as an AAR into :app)
 │   ├── assets/fonts/        # Bundled Space Grotesk & JetBrains Mono fonts
 │   ├── lib/                 # Week Overview screen, theme, data channel, Sat–Fri week logic
 │   └── test/                # Flutter unit and widget tests
 ├── docs/
-│   ├── media/               # WeekPlan.mp4 & commercial-thumbnail.png
+│   ├── media/               # commercial-thumbnail.png for the demo video preview
 │   └── screenshots/         # home.png, planner.png, week-overview.png, ai-assistant-chat.png
 └── README.md
 ```

@@ -17,6 +17,5 @@ local.properties
 .idea/
 *.apk
 *.mp4
-!docs/media/WeekPlan.mp4
 /commercial-video
 /old-versions
